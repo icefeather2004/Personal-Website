@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reuleaux Triangle · Yihan</title>
+    <meta
+      name="description"
+      content="Reuleaux Triangle：一台基于 STM32G431、MPU6050 和动量轮的自平衡机器人。"
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js", "site-loading");
+        setTimeout(function () {
+          root.classList.remove("site-loading");
+        }, 3000);
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "light" || t === "dark") {
+            root.dataset.theme = t;
+          } else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) {
+            root.dataset.theme = "dark";
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="np-back-link" href="../index.html#work" aria-label="返回首页">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 4.5-7.5 7.5L15 19.5" />
+          </svg>
+          <span class="np-crumb-current">Reuleaux Triangle</span>
+        </a>
+
+        <div class="header-side">
+          <a class="brand" href="../index.html" aria-label="Yihan 首页">
+            <span class="brand-avatar" aria-hidden="true">
+              <span class="brand-avatar-initial">Y</span>
+              <img class="brand-avatar-img" id="brand-avatar" alt="" hidden />
+            </span>
+            <span class="brand-name">Yihan</span>
+          </a>
+
+          <button
+            class="theme-toggle"
+            type="button"
+            aria-label="切换深色模式"
+            title="切换深色模式"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5 8.5 8.5 0 1 0 20.5 14.1Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="np-page" data-project="reuleaux-triangle">
+      <div class="np-container">
+        <div class="np-topbar">
+
+          <div class="np-actions">
+            <button
+              class="np-btn np-image-btn"
+              type="button"
+              id="np-image-btn"
+              aria-label="插入图片"
+              title="插入图片"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="8.5" cy="9.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+              <span class="np-btn-label">图片</span>
+            </button>
+
+            <button
+              class="np-btn np-edit-btn"
+              type="button"
+              id="np-edit-btn"
+              aria-pressed="false"
+            >
+              <svg class="np-icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              <svg class="np-icon-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 12 4 4L19 6" />
+              </svg>
+              <span class="np-btn-text">编辑页面</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="np-hint" id="np-hint" hidden>
+          <div class="np-hint-main">
+            <span class="np-hint-badge">编辑模式</span>
+            <span>修改会自动保存在本机浏览器。属性名、值和标签都可以直接改（技术栈用逗号分隔）；粘贴网址会变成链接，也可以拖入或粘贴图片；封面右下角可更换封面。</span>
+          </div>
+          <div class="np-hint-side">
+            <span class="np-save-state" id="np-save-state" aria-live="polite">自动保存已开启</span>
+            <button class="np-text-btn" type="button" id="np-reset-btn">恢复初始内容</button>
+          </div>
+        </div>
+
+        <div class="np-cover" id="np-cover">
+          <svg class="np-cover-art" viewBox="0 0 1120 260" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <pattern id="np-cover-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M40 0H0V40" stroke="rgba(255,255,255,0.045)" stroke-width="1" />
+              </pattern>
+            </defs>
+            <rect width="1120" height="260" fill="url(#np-cover-grid)" />
+            <g class="np-cover-spin">
+              <circle
+                cx="560"
+                cy="130"
+                r="118"
+                stroke="rgba(255,255,255,0.26)"
+                stroke-width="1.2"
+                stroke-dasharray="2 8"
+                stroke-linecap="round"
+              />
+              <circle cx="560" cy="12" r="3.5" fill="#4d94ff" />
+            </g>
+            <path
+              d="M560 35 A164.54 164.54 0 0 1 642.28 177.5 A164.54 164.54 0 0 1 477.72 177.5 A164.54 164.54 0 0 1 560 35 Z"
+              stroke="#ffffff"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M560 35 L642.28 177.5 L477.72 177.5 Z"
+              stroke="rgba(255,255,255,0.3)"
+              stroke-width="1"
+              stroke-dasharray="4 8"
+            />
+            <g stroke="rgba(255,255,255,0.45)" stroke-width="1">
+              <line x1="560" y1="120" x2="560" y2="140" />
+              <line x1="550" y1="130" x2="570" y2="130" />
+            </g>
+            <circle cx="560" cy="130" r="2.5" fill="rgba(255,255,255,0.8)" />
+          </svg>
+          <img class="np-cover-img" id="np-cover-img" alt="" draggable="false" />
+          <div class="np-cover-meta" aria-hidden="true">
+            <span>Fig. 01</span>
+            <span>Self-balancing / 10 ms loop</span>
+          </div>
+          <div class="np-cover-actions">
+            <button class="np-cover-btn" type="button" id="np-cover-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="8.5" cy="9.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+              <span id="np-cover-btn-text">添加封面</span>
+            </button>
+            <button class="np-cover-btn np-cover-remove" type="button" id="np-cover-remove" hidden>
+              移除封面
+            </button>
+          </div>
+        </div>
+
+        <article class="np-doc">
+
+          <div class="np-head">
+            <h1
+              class="np-title np-editable"
+              id="np-title"
+              data-placeholder="无标题"
+            >Reuleaux Triangle</h1>
+            <p
+              class="np-lede np-editable"
+              id="np-lede"
+              data-placeholder="写一句简介…"
+            >一台会自己站起来的莱洛三角形。用一块 STM32、一个惯性传感器和一只动量轮，把“平衡”拆成可实现的 10 毫秒。</p>
+          </div>
+
+          <dl class="np-props">
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3.5" y="5" width="17" height="15" rx="2" />
+                  <path d="M3.5 9.5h17M8 3v4M16 3v4" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="time" data-placeholder="字段名">时间</span>
+              </dt>
+              <dd class="np-prop-val np-editable" data-prop="time" data-placeholder="添加时间…">2026</dd>
+            </div>
+
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3.5" />
+                  <path d="M5 20c0-3.4 3.1-5.5 7-5.5s7 2.1 7 5.5" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="role" data-placeholder="字段名">角色</span>
+              </dt>
+              <dd class="np-prop-val np-editable" data-prop="role" data-placeholder="添加角色…">独立开发</dd>
+            </div>
+
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="7.5" y="7.5" width="9" height="9" rx="1.5" />
+                  <path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="platform" data-placeholder="字段名">平台</span>
+              </dt>
+              <dd class="np-prop-val np-editable" data-prop="platform" data-placeholder="添加平台…">STM32G431</dd>
+            </div>
+
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M12 8v4.5l2.5 1.5" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="status" data-placeholder="字段名">状态</span>
+              </dt>
+              <dd class="np-prop-val np-editable" data-prop="status" data-placeholder="添加状态…">持续迭代</dd>
+            </div>
+
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.5 13.5 12 5H4v8l8.5 8.5a2 2 0 0 0 2.8 0l5.2-5.2a2 2 0 0 0 0-2.8Z" />
+                  <circle cx="8" cy="9" r="1" fill="currentColor" stroke="none" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="stack" data-placeholder="字段名">技术栈</span>
+              </dt>
+              <dd class="np-prop-val">
+                <ul class="np-tags np-tags-editable" id="np-stack-tags">
+                  <li>STM32G431</li>
+                  <li>MPU6050</li>
+                  <li>卡尔曼滤波</li>
+                  <li>串级 PID</li>
+                  <li>无刷电机</li>
+                </ul>
+                <div
+                  class="np-tag-editor np-editable"
+                  id="np-stack-editor"
+                  data-prop="stack"
+                  data-placeholder="用逗号分隔标签"
+                >STM32G431, MPU6050, 卡尔曼滤波, 串级 PID, 无刷电机</div>
+              </dd>
+            </div>
+
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 14a4 4 0 0 0 5.7 0l2.3-2.3A4 4 0 0 0 12.3 6l-1.6 1.6" />
+                  <path d="M14 10a4 4 0 0 0-5.7 0l-2.3 2.3a4 4 0 0 0 5.7 5.7l1.6-1.6" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="repo" data-placeholder="字段名">源码</span>
+              </dt>
+              <dd
+                class="np-prop-val np-prop-link np-editable"
+                data-prop="repo"
+                data-placeholder="粘贴链接…"
+              >待补充</dd>
+            </div>
+          </dl>
+
+          <hr class="np-rule" />
+
+          <div
+            class="np-content np-editable"
+            id="np-content"
+            aria-label="项目正文"
+            spellcheck="true"
+          >
+            <h2>项目简介</h2>
+            <p>
+              Reuleaux Triangle 是一台自平衡装置：机身是一个竖直放置的莱洛三角形，内部装有无刷电机驱动的动量轮。当机身开始倾斜时，动量轮加速旋转，用反作用力矩把机身推回平衡位置。
+            </p>
+            <p>
+              整个控制回路跑在 STM32G431 上，周期 10 ms。从读取姿态到输出 PWM，中间只有一次滤波和两级 PID 计算。
+            </p>
+
+            <h2>它是怎么工作的</h2>
+            <ol>
+              <li>
+                <strong>感知</strong>：MPU6050 通过 I²C 提供三轴加速度和角速度。加速度能反映绝对倾角，但噪声大；陀螺仪响应快，却有积分漂移。
+              </li>
+              <li>
+                <strong>融合</strong>：卡尔曼滤波把两者融合成一个稳定的倾角估计。控制周期固定为 10 ms，因此滤波器的 dt 是确定的，调参也更直观。
+              </li>
+              <li>
+                <strong>控制</strong>：串级 PID。外环根据编码器速度修正目标角度，抑制动量轮长期饱和；内环直立环根据倾角与角速度计算 PWM，输出给电机。
+              </li>
+              <li>
+                <strong>执行</strong>：TIM3 输出 PWM 驱动无刷电机，带死区补偿和方向、刹车控制；TIM4 以编码器模式测速，速度环因此有了稳定的反馈。
+              </li>
+              <li>
+                <strong>电源与交互</strong>：长按按键通过 MOSFET 控制整机电源，短按切换 PID；关机后 MCU 进入 STOP1 低功耗模式，再由按键中断唤醒。
+              </li>
+            </ol>
+
+            <h2>几个实现细节</h2>
+            <ul>
+              <li>
+                <strong>机械中值。</strong>直立目标是 270.5°，由结构装配决定。速度环的输出叠加在这个中值上，让机器人既能站住，也能慢慢回到原点。
+              </li>
+              <li>
+                <strong>死区补偿。</strong>电机在低占空比下不转，驱动层把有效输出重新映射到 1%–100% 的区间，避免小输出时“纹丝不动”。
+              </li>
+              <li>
+                <strong>平滑测速。</strong>编码器每 10 ms 读取并清零，再做一阶低通滤波，减小速度环的抖动。
+              </li>
+              <li>
+                <strong>安全开关。</strong>上电后不会立刻启动电机，只有电源开启且 PID 标志置位时才输出，避免误动作。
+              </li>
+            </ul>
+
+            <h2>硬件</h2>
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row">MCU</th>
+                  <td>STM32G431KBT6 · Cortex-M4 · 170 MHz</td>
+                </tr>
+                <tr>
+                  <th scope="row">姿态传感器</th>
+                  <td>MPU6050 · I²C · 加速度 + 陀螺仪</td>
+                </tr>
+                <tr>
+                  <th scope="row">执行器</th>
+                  <td>无刷电机 + 增量式编码器</td>
+                </tr>
+                <tr>
+                  <th scope="row">电机驱动</th>
+                  <td>TIM3 PWM · 方向 / 使能 / 刹车控制</td>
+                </tr>
+                <tr>
+                  <th scope="row">显示</th>
+                  <td>OLED · I²C</td>
+                </tr>
+                <tr>
+                  <th scope="row">电源</th>
+                  <td>MOSFET 软开关 · STOP1 低功耗模式</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h2>下一步</h2>
+            <p>
+              目前的重点是让直立更稳定，尤其是在外力扰动之后。接下来想尝试起跳和自恢复，并把参数整定的过程整理成更完整的记录。这个页面会随着项目进展持续更新。
+            </p>
+          </div>
+
+          <div class="np-end">
+            <span>写于 2026 · <span data-updated>最后更新于 2026.11</span></span>
+          </div>
+        </article>
+      </div>
+
+      <div class="np-toolbar" id="np-toolbar" role="toolbar" aria-label="文字格式" hidden>
+        <div class="np-toolbar-row">
+          <button type="button" data-cmd="bold" aria-label="加粗" title="加粗">
+            <strong>B</strong>
+          </button>
+          <button type="button" data-cmd="italic" aria-label="斜体" title="斜体">
+            <em>I</em>
+          </button>
+          <button type="button" data-cmd="underline" aria-label="下划线" title="下划线">
+            <u>U</u>
+          </button>
+          <button type="button" data-cmd="strikeThrough" aria-label="删除线" title="删除线">
+            <s>S</s>
+          </button>
+          <button type="button" data-cmd="code" aria-label="行内代码" title="行内代码">
+            <span class="np-mono">&lt;/&gt;</span>
+          </button>
+          <span class="np-sep-v" aria-hidden="true"></span>
+          <button type="button" data-cmd="link" aria-label="添加链接" title="添加链接">
+            链接
+          </button>
+        </div>
+        <form class="np-link-form" id="np-link-form" hidden>
+          <input
+            type="text"
+            id="np-link-input"
+            aria-label="链接地址"
+            placeholder="粘贴或输入链接…"
+            autocomplete="off"
+            spellcheck="false"
+            inputmode="url"
+          />
+          <button type="submit">应用</button>
+          <button type="button" class="np-link-cancel" id="np-link-cancel">取消</button>
+        </form>
+      </div>
+
+      <input
+        type="file"
+        id="np-file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        multiple
+        hidden
+      />
+
+      <input
+        type="file"
+        id="np-cover-file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        hidden
+      />
+
+      <div class="np-modal" id="np-modal" hidden>
+        <div class="np-modal-backdrop" data-modal-close></div>
+        <div class="np-modal-card" role="dialog" aria-modal="true" aria-labelledby="np-modal-title">
+          <h2 id="np-modal-title">恢复初始内容？</h2>
+          <p>本机保存的所有文字修改、图片和封面都会被删除，且无法撤销。</p>
+          <div class="np-modal-actions">
+            <button type="button" class="np-btn" data-modal-close>取消</button>
+            <button type="button" class="np-btn np-btn-danger" id="np-reset-confirm">
+              恢复初始内容
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="np-toast" id="np-toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span data-year>2026</span> Yihan · 保持好奇，持续构建。</p>
+        <a href="#main">回到顶部</a>
+      </div>
+    </footer>
+
+    <script src="../assets/site-data.js" defer></script>
+    <script src="../assets/site-avatar.js" defer></script>
+    <script src="../assets/main.js" defer></script>
+    <script src="../assets/notion-page.js" defer></script>
+  </body>
+</html>

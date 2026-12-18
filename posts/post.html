@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>帖子 · Yihan</title>
+    <meta name="description" content="从 Notion 导入的帖子。" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js", "site-loading");
+        setTimeout(function () {
+          root.classList.remove("site-loading");
+        }, 3000);
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "light" || t === "dark") {
+            root.dataset.theme = t;
+          } else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) {
+            root.dataset.theme = "dark";
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="np-back-link" href="../index.html#posts" aria-label="返回帖子列表">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 4.5-7.5 7.5L15 19.5" />
+          </svg>
+          <span class="np-crumb-current" id="post-crumb">帖子</span>
+        </a>
+
+        <div class="header-side">
+          <a class="brand" href="../index.html" aria-label="Yihan 首页">
+            <span class="brand-avatar" aria-hidden="true">
+              <span class="brand-avatar-initial">Y</span>
+              <img class="brand-avatar-img" id="brand-avatar" alt="" hidden />
+            </span>
+            <span class="brand-name">Yihan</span>
+          </a>
+
+          <button
+            class="theme-toggle"
+            type="button"
+            aria-label="切换深色模式"
+            title="切换深色模式"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5 8.5 8.5 0 1 0 20.5 14.1Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="np-page uploaded-page">
+      <div class="np-container">
+        <div class="np-cover uploaded-cover" id="post-cover">
+          <img class="uploaded-cover-img" id="post-cover-img" alt="" />
+          <div class="uploaded-cover-art" aria-hidden="true">
+            <svg viewBox="0 0 1120 260" fill="none" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <pattern id="post-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M40 0H0V40" stroke="rgba(255,255,255,0.045)" stroke-width="1" />
+                </pattern>
+              </defs>
+              <rect width="1120" height="260" fill="url(#post-grid)" />
+              <g class="np-cover-spin">
+                <circle cx="560" cy="130" r="106" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" stroke-dasharray="2 8" stroke-linecap="round" />
+                <circle cx="560" cy="24" r="3.5" fill="#4d94ff" />
+              </g>
+              <rect x="520" y="88" width="80" height="104" rx="10" stroke="#ffffff" stroke-width="2.5" />
+              <path d="M538 116h44M538 138h44M538 160h28" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <article class="np-doc" id="post-doc">
+          <div class="np-head">
+            <h1 class="np-title" id="post-title">帖子</h1>
+            <p class="np-lede" id="post-summary"></p>
+          </div>
+
+          <dl class="np-props">
+            <div class="np-prop">
+              <dt><span>来源</span></dt>
+              <dd class="np-prop-val">Notion HTML</dd>
+            </div>
+            <div class="np-prop">
+              <dt><span>发布时间</span></dt>
+              <dd class="np-prop-val" id="post-date">—</dd>
+            </div>
+            <div class="np-prop">
+              <dt><span>文件</span></dt>
+              <dd class="np-prop-val" id="post-file">—</dd>
+            </div>
+          </dl>
+
+          <hr class="np-rule" />
+
+          <div class="np-content uploaded-content" id="post-content"></div>
+
+          <div class="np-end">
+            <span id="post-footer">由 Notion HTML 导入</span>
+            <div class="uploaded-end-actions">
+              <button class="uploaded-delete" id="post-delete" type="button">
+                删除这篇帖子
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <div class="uploaded-error" id="post-error" hidden>
+          <h1>帖子不存在</h1>
+          <p>这篇帖子可能已被删除，或者链接不完整。</p>
+          <a class="btn btn-ghost" href="../index.html#posts">返回帖子列表</a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span data-year>2026</span> Yihan · 保持好奇，持续构建。</p>
+        <a href="#main">回到顶部</a>
+      </div>
+    </footer>
+
+    <script src="../assets/site-data.js" defer></script>
+    <script src="../assets/site-avatar.js" defer></script>
+    <script src="../assets/main.js" defer></script>
+    <script src="../assets/posts-data.js" defer></script>
+    <script src="../assets/post-view.js" defer></script>
+  </body>
+</html>

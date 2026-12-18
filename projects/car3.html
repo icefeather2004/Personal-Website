@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>寻迹小车 · Yihan</title>
+    <meta
+      name="description"
+      content="寻迹小车：基于 STM32F407VGT6、8 路循迹、PID 和 MPU6050 的循迹控制项目。"
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js", "site-loading");
+        setTimeout(function () {
+          root.classList.remove("site-loading");
+        }, 3000);
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "light" || t === "dark") {
+            root.dataset.theme = t;
+          } else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) {
+            root.dataset.theme = "dark";
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="np-back-link" href="../index.html#work" aria-label="返回首页">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 4.5-7.5 7.5L15 19.5" />
+          </svg>
+          <span class="np-crumb-current">寻迹小车</span>
+        </a>
+
+        <div class="header-side">
+          <a class="brand" href="../index.html" aria-label="Yihan 首页">
+            <span class="brand-avatar" aria-hidden="true">
+              <span class="brand-avatar-initial">Y</span>
+              <img class="brand-avatar-img" id="brand-avatar" alt="" hidden />
+            </span>
+            <span class="brand-name">Yihan</span>
+          </a>
+
+          <button
+            class="theme-toggle"
+            type="button"
+            aria-label="切换深色模式"
+            title="切换深色模式"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5 8.5 8.5 0 1 0 20.5 14.1Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="np-page" data-project="car3">
+      <div class="np-container">
+        <div class="np-topbar">
+
+          <div class="np-actions">
+            <button
+              class="np-btn np-image-btn"
+              type="button"
+              id="np-image-btn"
+              aria-label="插入图片"
+              title="插入图片"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="8.5" cy="9.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+              <span class="np-btn-label">图片</span>
+            </button>
+
+            <button
+              class="np-btn np-edit-btn"
+              type="button"
+              id="np-edit-btn"
+              aria-pressed="false"
+            >
+              <svg class="np-icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              <svg class="np-icon-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 12 4 4L19 6" />
+              </svg>
+              <span class="np-btn-text">编辑页面</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="np-hint" id="np-hint" hidden>
+          <div class="np-hint-main">
+            <span class="np-hint-badge">编辑模式</span>
+            <span>修改会自动保存在本机浏览器。属性名、值和标签都可以直接改（技术栈用逗号分隔）；粘贴网址会变成链接，也可以拖入或粘贴图片；封面右下角可更换封面。</span>
+          </div>
+          <div class="np-hint-side">
+            <span class="np-save-state" id="np-save-state" aria-live="polite">自动保存已开启</span>
+            <button class="np-text-btn" type="button" id="np-reset-btn">恢复初始内容</button>
+          </div>
+        </div>
+
+        <div class="np-cover" id="np-cover">
+          <svg class="np-cover-art" viewBox="0 0 1120 260" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <pattern id="np-cover-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M40 0H0V40" stroke="rgba(255,255,255,0.045)" stroke-width="1" />
+              </pattern>
+            </defs>
+            <rect width="1120" height="260" fill="url(#np-cover-grid)" />
+            <g class="np-cover-spin">
+              <circle
+                cx="560"
+                cy="130"
+                r="106"
+                stroke="rgba(255,255,255,0.22)"
+                stroke-width="1.2"
+                stroke-dasharray="2 8"
+                stroke-linecap="round"
+              />
+              <circle cx="560" cy="24" r="3.5" fill="#4d94ff" />
+            </g>
+            <path d="M60 64H1060" stroke="rgba(255,255,255,0.5)" stroke-width="10" stroke-linecap="round" />
+            <path d="M60 64H1060" stroke="rgba(77,148,255,0.4)" stroke-width="1.8" />
+            <circle cx="560" cy="64" r="4" fill="#4d94ff" />
+            <g stroke="rgba(160,210,255,0.3)" stroke-width="1.2" stroke-dasharray="3 8" stroke-linecap="round">
+              <line x1="528" y1="108" x2="528" y2="78" />
+              <line x1="537" y1="108" x2="537" y2="78" />
+              <line x1="546" y1="108" x2="546" y2="78" />
+              <line x1="555" y1="108" x2="555" y2="78" />
+              <line x1="565" y1="108" x2="565" y2="78" />
+              <line x1="574" y1="108" x2="574" y2="78" />
+              <line x1="583" y1="108" x2="583" y2="78" />
+              <line x1="592" y1="108" x2="592" y2="78" />
+            </g>
+            <rect x="520" y="120" width="80" height="110" rx="22" stroke="#ffffff" stroke-width="2.5" />
+            <rect x="532" y="144" width="56" height="26" rx="8" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+            <path d="M530 204h60" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+            <rect x="506" y="140" width="12" height="28" rx="5" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" />
+            <rect x="602" y="140" width="12" height="28" rx="5" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" />
+            <rect x="506" y="182" width="12" height="28" rx="5" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" />
+            <rect x="602" y="182" width="12" height="28" rx="5" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" />
+            <g fill="rgba(255,255,255,0.8)">
+              <circle cx="528" cy="108" r="2" />
+              <circle cx="537" cy="108" r="2" />
+              <circle cx="546" cy="108" r="2" />
+              <circle cx="555" cy="108" r="2" />
+              <circle cx="565" cy="108" r="2" />
+              <circle cx="574" cy="108" r="2" />
+              <circle cx="583" cy="108" r="2" />
+              <circle cx="592" cy="108" r="2" />
+            </g>
+            <circle cx="560" cy="108" r="3.5" fill="#4d94ff" />
+          </svg>
+          <img class="np-cover-img" id="np-cover-img" alt="" draggable="false" />
+          <div class="np-cover-meta" aria-hidden="true">
+            <span>Fig. 02</span>
+            <span>Line tracking / 5 ms loop</span>
+          </div>
+          <div class="np-cover-actions">
+            <button class="np-cover-btn" type="button" id="np-cover-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="8.5" cy="9.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+              <span id="np-cover-btn-text">添加封面</span>
+            </button>
+            <button class="np-cover-btn np-cover-remove" type="button" id="np-cover-remove" hidden>
+              移除封面
+            </button>
+          </div>
+        </div>
+
+        <article class="np-doc">
+
+          <div class="np-head">
+            <h1
+              class="np-title np-editable"
+              id="np-title"
+              data-placeholder="无标题"
+            >寻迹小车</h1>
+            <p
+              class="np-lede np-editable"
+              id="np-lede"
+              data-placeholder="写一句简介…"
+            >一台基于 STM32F407 的寻迹小车：8 路灰度传感器负责找线，PID 输出驱动左右轮差速，MPU6050 的 Yaw 负责直线段的航向保持。</p>
+          </div>
+
+          <dl class="np-props">
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3.5" y="5" width="17" height="15" rx="2" />
+                  <path d="M3.5 9.5h17M8 3v4M16 3v4" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="time" data-placeholder="字段名">时间</span>
+              </dt>
+              <dd class="np-prop-val np-editable" data-prop="time" data-placeholder="添加时间…">2026.06 – 2026.07</dd>
+            </div>
+
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3.5" />
+                  <path d="M5 20c0-3.4 3.1-5.5 7-5.5s7 2.1 7 5.5" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="role" data-placeholder="字段名">角色</span>
+              </dt>
+              <dd class="np-prop-val np-editable" data-prop="role" data-placeholder="添加角色…">独立开发</dd>
+            </div>
+
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="7.5" y="7.5" width="9" height="9" rx="1.5" />
+                  <path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="platform" data-placeholder="字段名">平台</span>
+              </dt>
+              <dd class="np-prop-val np-editable" data-prop="platform" data-placeholder="添加平台…">STM32F407VGT6</dd>
+            </div>
+
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M12 8v4.5l2.5 1.5" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="status" data-placeholder="字段名">状态</span>
+              </dt>
+              <dd class="np-prop-val np-editable" data-prop="status" data-placeholder="添加状态…">比赛版本</dd>
+            </div>
+
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.5 13.5 12 5H4v8l8.5 8.5a2 2 0 0 0 2.8 0l5.2-5.2a2 2 0 0 0 0-2.8Z" />
+                  <circle cx="8" cy="9" r="1" fill="currentColor" stroke="none" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="stack" data-placeholder="字段名">技术栈</span>
+              </dt>
+              <dd class="np-prop-val">
+                <ul class="np-tags np-tags-editable" id="np-stack-tags">
+                  <li>STM32F407</li>
+                  <li>8 路循迹</li>
+                  <li>PID</li>
+                  <li>MPU6050</li>
+                  <li>舵机</li>
+                </ul>
+                <div
+                  class="np-tag-editor np-editable"
+                  id="np-stack-editor"
+                  data-prop="stack"
+                  data-placeholder="用逗号分隔标签"
+                >STM32F407, 8 路循迹, PID, MPU6050, 舵机</div>
+              </dd>
+            </div>
+
+            <div class="np-prop">
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 14a4 4 0 0 0 5.7 0l2.3-2.3A4 4 0 0 0 12.3 6l-1.6 1.6" />
+                  <path d="M14 10a4 4 0 0 0-5.7 0l-2.3 2.3a4 4 0 0 0 5.7 5.7l1.6-1.6" />
+                </svg>
+                <span class="np-prop-key np-editable" data-prop-label="repo" data-placeholder="字段名">源码</span>
+              </dt>
+              <dd
+                class="np-prop-val np-prop-link np-editable"
+                data-prop="repo"
+                data-placeholder="粘贴链接…"
+              >待补充</dd>
+            </div>
+          </dl>
+
+          <hr class="np-rule" />
+
+          <div
+            class="np-content np-editable"
+            id="np-content"
+            aria-label="项目正文"
+            spellcheck="true"
+          >
+            <h2>项目简介</h2>
+            <p>
+              寻迹小车以 STM32F407VGT6 为核心，前端是一排 8 路循迹传感器，后端是双电机和转向舵机。目标是在黑白赛道上稳定沿黑线行驶，并完成直线、圆弧、交叉口和数圈等比赛任务。
+            </p>
+            <p>
+              控制循环放在 TIM5 的 1ms 中断里：每 5ms 计算一次循迹 PID，OLED 每 10ms 刷新，按键每 20ms 扫描一次；主循环负责模式切换和模式内的退出、初始化。
+            </p>
+
+            <h2>它是怎么工作的</h2>
+            <ol>
+              <li>
+                <strong>感知</strong>：X1–X8 八路循迹传感器读取黑线位置，按 [-15, -4, -2, -1, 1, 2, 4, 15] 的权重做加权平均，得到赛道的横向偏差。
+              </li>
+              <li>
+                <strong>循迹</strong>：位置式 PID（Kp 2.5、Kd 1.8）根据偏差输出控制量；基础速度 40，偏差变大时动态降速，把更多控制权重交给转向。
+              </li>
+              <li>
+                <strong>执行</strong>：横向偏差映射成舵机转角，PID 输出叠加到左右轮速度上形成差速；TIM2 输出 25kHz PWM 驱动电机，TIM1 输出 50Hz PWM 驱动舵机。
+              </li>
+              <li>
+                <strong>直线</strong>：MPU6050 通过 DMP 输出 Yaw，直线段切换到角度闭环，把目标航向锁住，减少车身左右摆动。
+              </li>
+              <li>
+                <strong>任务</strong>：模式 1 纯循迹；模式 2 走 A→B 直线，看到横线停车；模式 3 处理带圆弧的多圈路线并统计区域；模式 4 在黑白交替赛段里识别区域、计数并在达到目标后停车。
+              </li>
+            </ol>
+
+            <h2>几个实现细节</h2>
+            <ul>
+              <li>
+                <strong>上电安全窗口。</strong>电机初始化先保持 5 秒低电平，避免驱动器上电时进入编程模式；计时结束后再把 PA2/PA3 切到 TIM2 的复用 PWM 输出。
+              </li>
+              <li>
+                <strong>多速率时基。</strong>TIM5 每 1ms 中断一次，在其中分频出 5ms 控制、10ms 显示刷新、20ms 按键扫描和 1s LED 闪烁，避免使用阻塞延时。
+              </li>
+              <li>
+                <strong>丢线处理。</strong>八路传感器全部没有压到黑线时，PID 沿用上一拍偏差；黑白区域切换用 500ms 计数窗口过滤，减少边缘抖动造成的误判。
+              </li>
+              <li>
+                <strong>航向补偿。</strong>圆弧和路口结束后，根据 Yaw 的正负对目标航向做 ±170° 补偿，让直线闭环回到下一段赛道的方向。
+              </li>
+              <li>
+                <strong>模式状态机。</strong>CurrentMode / NextMode 配合 Init / Loop / Exit，按键只负责请求下一个模式，切换时只执行一次退出和初始化。
+              </li>
+              <li>
+                <strong>舵机与电机。</strong>舵机把 -10°–10° 的转向量映射到 50–250 的 PWM 计数值；电机占空比限制在 2%–100%，0 输出时直接刹车。
+              </li>
+            </ul>
+
+            <h2>硬件</h2>
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row">MCU</th>
+                  <td>STM32F407VGT6 · Cortex-M4 · 144 MHz</td>
+                </tr>
+                <tr>
+                  <th scope="row">循迹</th>
+                  <td>8 路循迹传感器 · X1–X8</td>
+                </tr>
+                <tr>
+                  <th scope="row">姿态</th>
+                  <td>MPU6050 · DMP · Yaw / Pitch / Roll</td>
+                </tr>
+                <tr>
+                  <th scope="row">执行</th>
+                  <td>双直流电机 + 转向舵机</td>
+                </tr>
+                <tr>
+                  <th scope="row">驱动</th>
+                  <td>TIM2 25 kHz 电机 PWM · TIM1 50 Hz 舵机 PWM</td>
+                </tr>
+                <tr>
+                  <th scope="row">交互</th>
+                  <td>OLED、4 个按键、蜂鸣器、LED</td>
+                </tr>
+                <tr>
+                  <th scope="row">时基</th>
+                  <td>TIM5 1 ms 中断</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h2>下一步</h2>
+            <p>
+              接下来想给传感器做阈值自校准，降低场地光照变化的影响；继续优化直线和圆弧的速度规划，并把圈数、路口和黑白区域的识别做得更稳定。这个页面会随着项目进展持续更新。
+            </p>
+          </div>
+
+          <div class="np-end">
+            <span>写于 2026 · <span data-updated>最后更新于 2026.11</span></span>
+          </div>
+        </article>
+      </div>
+
+      <div class="np-toolbar" id="np-toolbar" role="toolbar" aria-label="文字格式" hidden>
+        <div class="np-toolbar-row">
+          <button type="button" data-cmd="bold" aria-label="加粗" title="加粗">
+            <strong>B</strong>
+          </button>
+          <button type="button" data-cmd="italic" aria-label="斜体" title="斜体">
+            <em>I</em>
+          </button>
+          <button type="button" data-cmd="underline" aria-label="下划线" title="下划线">
+            <u>U</u>
+          </button>
+          <button type="button" data-cmd="strikeThrough" aria-label="删除线" title="删除线">
+            <s>S</s>
+          </button>
+          <button type="button" data-cmd="code" aria-label="行内代码" title="行内代码">
+            <span class="np-mono">&lt;/&gt;</span>
+          </button>
+          <span class="np-sep-v" aria-hidden="true"></span>
+          <button type="button" data-cmd="link" aria-label="添加链接" title="添加链接">
+            链接
+          </button>
+        </div>
+        <form class="np-link-form" id="np-link-form" hidden>
+          <input
+            type="text"
+            id="np-link-input"
+            aria-label="链接地址"
+            placeholder="粘贴或输入链接…"
+            autocomplete="off"
+            spellcheck="false"
+            inputmode="url"
+          />
+          <button type="submit">应用</button>
+          <button type="button" class="np-link-cancel" id="np-link-cancel">取消</button>
+        </form>
+      </div>
+
+      <input
+        type="file"
+        id="np-file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        multiple
+        hidden
+      />
+
+      <input
+        type="file"
+        id="np-cover-file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        hidden
+      />
+
+      <div class="np-modal" id="np-modal" hidden>
+        <div class="np-modal-backdrop" data-modal-close></div>
+        <div class="np-modal-card" role="dialog" aria-modal="true" aria-labelledby="np-modal-title">
+          <h2 id="np-modal-title">恢复初始内容？</h2>
+          <p>本机保存的所有文字修改、图片和封面都会被删除，且无法撤销。</p>
+          <div class="np-modal-actions">
+            <button type="button" class="np-btn" data-modal-close>取消</button>
+            <button type="button" class="np-btn np-btn-danger" id="np-reset-confirm">
+              恢复初始内容
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="np-toast" id="np-toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span data-year>2026</span> Yihan · 保持好奇，持续构建。</p>
+        <a href="#main">回到顶部</a>
+      </div>
+    </footer>
+
+    <script src="../assets/site-data.js" defer></script>
+    <script src="../assets/site-avatar.js" defer></script>
+    <script src="../assets/main.js" defer></script>
+    <script src="../assets/notion-page.js" defer></script>
+  </body>
+</html>
