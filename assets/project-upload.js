@@ -1049,6 +1049,35 @@
 
   /* ---------- image resolution ---------- */
 
+  function mimeForName(name) {
+    var ext = String(name || "").split(".").pop().toLowerCase();
+    return (
+      {
+        png: "image/png",
+        jpg: "image/jpeg",
+        jpeg: "image/jpeg",
+        webp: "image/webp",
+        gif: "image/gif",
+        svg: "image/svg+xml",
+        avif: "image/avif",
+        bmp: "image/bmp"
+      }[ext] || ""
+    );
+  }
+
+  function bytesToDataUrl(bytes, mime) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        resolve(reader.result);
+      };
+      reader.onerror = function () {
+        reject(reader.error);
+      };
+      reader.readAsDataURL(new Blob([bytes], { type: mime }));
+    });
+  }
+
   function compressImage(dataUrl, mime) {
     if (window.YihanImage) {
       return window.YihanImage.shrinkDataUrl(dataUrl, mime, 1600, 0.88);
