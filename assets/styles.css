@@ -2552,18 +2552,15 @@ html[data-theme="dark"]
 
 .post-card-title {
   margin: 14px 0 8px;
-  color: var(--accent);
+  color: var(--text);
   font-size: 17px;
   font-weight: 700;
   line-height: 1.4;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
-  transition: color 0.2s var(--ease);
+  transition: opacity 0.2s var(--ease);
 }
 
 .post-card-link:hover .post-card-title {
-  color: var(--accent-hover);
+  opacity: 0.7;
 }
 
 .post-card-desc {
