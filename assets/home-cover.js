@@ -20,6 +20,24 @@
     }
   }
 
+  function restoreArt(tile) {
+    if (window.YihanCoverArt) {
+      window.YihanCoverArt.restore(tile, ".project-tile-art");
+    }
+  }
+
+  function setHint(tile, coverUrl) {
+    var key = tile.getAttribute("data-project");
+    if (!key || !window.YihanData) return;
+    var has = !!coverUrl;
+    if (window.YihanData.setCoverHint) {
+      window.YihanData.setCoverHint(key, has);
+    }
+    if (window.YihanData.cacheCover) {
+      window.YihanData.cacheCover(key, has ? coverUrl : "");
+    }
+  }
+
   function clearTile(tile) {
     var img = tile.querySelector(".project-tile-img");
     if (!img) return;
@@ -27,6 +45,8 @@
     img.removeAttribute("src");
     img.hidden = true;
     tile.classList.remove("has-cover");
+    setHint(tile, "");
+    restoreArt(tile);
   }
 
   function applyCover(tile, record, done) {
@@ -55,9 +75,14 @@
       settle();
     };
     img.onload = settle;
+    img.decoding = "async";
     img.src = record.dataUrl;
     img.hidden = false;
     tile.classList.add("has-cover");
+    setHint(tile, record.dataUrl);
+    if (window.YihanCoverArt) {
+      window.YihanCoverArt.detach(tile, ".project-tile-art");
+    }
     if (img.complete) settle();
   }
 
@@ -87,7 +112,8 @@
     }
   });
 
-  window.addEventListener("pageshow", function () {
+  window.addEventListener("pageshow", function (event) {
+    if (!event.persisted) return;
     tiles.forEach(function (tile) {
       refresh(tile, null);
     });

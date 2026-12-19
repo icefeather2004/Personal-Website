@@ -25,6 +25,7 @@
   if (window.YihanReady) window.YihanReady.register();
 
   function clear() {
+    document.documentElement.classList.remove("avatar-pending");
     img.onerror = null;
     img.removeAttribute("src");
     img.hidden = true;
@@ -48,11 +49,13 @@
       return;
     }
 
+    document.documentElement.classList.remove("avatar-pending");
     img.onerror = function () {
       clear();
       settle();
     };
     img.onload = settle;
+    img.decoding = "async";
     img.src = record.dataUrl;
     img.hidden = false;
     wrap.classList.add("has-image");
@@ -75,8 +78,14 @@
     window.YihanData.getAvatar()
       .then(function (record) {
         if (record && record.dataUrl) {
+          if (window.YihanData.writeMirror) {
+            window.YihanData.writeMirror("avatar:site", record);
+          }
           apply(record, done);
         } else {
+          if (window.YihanData.writeMirror) {
+            window.YihanData.writeMirror("avatar:site", null);
+          }
           applyDefault(done);
         }
       })
@@ -93,7 +102,7 @@
     });
   }
 
-  window.addEventListener("pageshow", function () {
-    refresh(false);
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) refresh(false);
   });
 })();

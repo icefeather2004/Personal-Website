@@ -11,23 +11,7 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <script>
-      (function () {
-        var root = document.documentElement;
-        root.classList.add("js", "site-loading");
-        setTimeout(function () {
-          root.classList.remove("site-loading");
-        }, 3000);
-        try {
-          var t = localStorage.getItem("theme");
-          if (t === "light" || t === "dark") {
-            root.dataset.theme = t;
-          } else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) {
-            root.dataset.theme = "dark";
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="assets/theme-init.js"></script>
     <link rel="stylesheet" href="assets/styles.css" />
   </head>
   <body class="page-home">
@@ -36,9 +20,9 @@
     <main id="main">
       <div class="home-shell">
         <aside class="home-sidebar">
-          <a class="home-avatar brand-avatar" href="about.html" aria-label="关于我">
+          <a class="home-avatar brand-avatar has-image" href="about.html" aria-label="关于我">
             <span class="brand-avatar-initial" aria-hidden="true">Y</span>
-            <img class="brand-avatar-img" id="brand-avatar" alt="" hidden />
+            <img class="brand-avatar-img" id="brand-avatar" src="assets/avatar.webp" alt="" decoding="async" />
           </a>
 
           <h1 class="home-name">Yihan</h1>
@@ -46,6 +30,7 @@
           <p class="home-intro" id="home-lede">
             我是 Yihan，一名喜欢把硬件和代码放在一起折腾的嵌入式开发者。这里记录我做过的项目、实现思路，以及那些还在继续琢磨的问题。
           </p>
+          <script src="assets/home-text.js"></script>
 
           <div class="home-actions">
             <a class="btn btn-ghost home-more" href="about.html">查看完整介绍</a>
@@ -147,12 +132,13 @@
               </button>
             </aside>
 
-            <div
-              class="work-carousel reveal"
-              id="work-carousel"
-              role="region"
-              aria-label="作品图片"
-            >
+            <div class="work-carousel-wrap reveal">
+              <div
+                class="work-carousel"
+                id="work-carousel"
+                role="region"
+                aria-label="作品图片"
+              >
               <a
                 class="project-tile"
                 id="project-reuleaux"
@@ -198,17 +184,7 @@
                   </svg>
                 </div>
 
-                <img class="project-tile-img" id="project-cover" alt="" hidden />
-
-                <div class="project-tile-top">
-                  <span class="project-tile-index">01</span>
-                  <span class="project-tile-year">2026 · 嵌入式</span>
-                  <span class="project-tile-open" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M7 17 17 7M9 7h8v8" />
-                    </svg>
-                  </span>
-                </div>
+                <img class="project-tile-img" id="project-cover" alt="" decoding="async" hidden />
 
                 <div class="project-tile-overlay">
                   <h3 id="project-reuleaux-title">Reuleaux Triangle</h3>
@@ -270,17 +246,7 @@
                   </svg>
                 </div>
 
-                <img class="project-tile-img" id="project-cover-car3" alt="" hidden />
-
-                <div class="project-tile-top">
-                  <span class="project-tile-index">02</span>
-                  <span class="project-tile-year">2026 · 嵌入式</span>
-                  <span class="project-tile-open" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M7 17 17 7M9 7h8v8" />
-                    </svg>
-                  </span>
-                </div>
+                <img class="project-tile-img" id="project-cover-car3" alt="" decoding="async" hidden />
 
                 <div class="project-tile-overlay">
                   <h3 id="project-car3-title">寻迹小车</h3>
@@ -290,10 +256,37 @@
                   <span class="project-tile-cta">查看项目 <span class="arrow" aria-hidden="true">→</span></span>
                 </div>
               </a>
+              </div>
+              <div class="work-carousel-controls" id="work-carousel-controls" aria-label="切换作品">
+                <button
+                  class="work-carousel-btn is-prev"
+                  id="work-prev-btn"
+                  type="button"
+                  aria-label="上一个项目"
+                  title="上一个项目"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  class="work-carousel-btn is-next"
+                  id="work-next-btn"
+                  type="button"
+                  aria-label="下一个项目"
+                  title="下一个项目"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </section>
+
+      <script src="assets/home-work-text.js"></script>
 
       <!-- Posts -->
       <section class="section home-posts" id="posts">
@@ -443,15 +436,18 @@
       </div>
     </footer>
 
+    <script src="assets/cover-art.js" defer></script>
     <script src="assets/site-data.js" defer></script>
     <script src="assets/site-avatar.js" defer></script>
     <script src="assets/home-intro.js" defer></script>
-    <script src="assets/home-role.js" defer></script>
     <script src="assets/main.js" defer></script>
     <script src="assets/home-cover.js" defer></script>
     <script src="assets/home-work-names.js" defer></script>
+    <script src="assets/home-work-desc.js" defer></script>
     <script src="assets/work-carousel.js" defer></script>
+    <script src="assets/collection-data.js" defer></script>
     <script src="assets/uploads-data.js" defer></script>
+    <script src="assets/image-utils.js" defer></script>
     <script src="assets/project-upload.js" defer></script>
     <script src="assets/posts-data.js" defer></script>
     <script src="assets/posts-upload.js" defer></script>

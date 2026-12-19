@@ -49,11 +49,6 @@
     (coverImg && coverImg.getAttribute("data-default-src")) || "";
   var defaultAvatarSrc =
     (avatarImg && avatarImg.getAttribute("data-default-src")) || "";
-  var DB_NAME = "yihan-site";
-  var DB_VERSION = 1;
-  var STORE = "pages";
-  var LS_KEY = "yihan:page:" + KEY;
-
   var editing = false;
   var linkMode = false;
   var lastRange = null;
@@ -62,7 +57,6 @@
   var toastTimer = null;
   var saveChain = Promise.resolve();
   var saveSeq = 0;
-  var dbPromise = null;
   var webpSupport = null;
   var hasCustomCover = false;
   var hasCoverShown = false;
@@ -162,100 +156,27 @@
 
   /* ---------- storage ---------- */
 
-  function openDB() {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise(function (resolve, reject) {
-      if (!("indexedDB" in window)) {
-        reject(new Error("IndexedDB unavailable"));
-        return;
-      }
-      var req = indexedDB.open(DB_NAME, DB_VERSION);
-      req.onupgradeneeded = function () {
-        var db = req.result;
-        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
-      };
-      req.onsuccess = function () {
-        resolve(req.result);
-      };
-      req.onerror = function () {
-        reject(req.error || new Error("IndexedDB open failed"));
-      };
-    });
-    return dbPromise;
-  }
-
   function readSaved() {
-    return openDB()
-      .then(function (db) {
-        return new Promise(function (resolve, reject) {
-          var tx = db.transaction(STORE, "readonly");
-          var req = tx.objectStore(STORE).get(KEY);
-          req.onsuccess = function () {
-            resolve(req.result || null);
-          };
-          req.onerror = function () {
-            reject(req.error);
-          };
-        });
-      })
-      .catch(function () {
-        try {
-          var raw = localStorage.getItem(LS_KEY);
-          return raw ? JSON.parse(raw) : null;
-        } catch (e) {
-          return null;
-        }
-      });
+    if (!window.YihanData || !window.YihanData.get) {
+      return Promise.resolve(null);
+    }
+    return window.YihanData.get(KEY).catch(function () {
+      return null;
+    });
   }
 
   function writeSaved(data) {
-    return openDB()
-      .then(function (db) {
-        return new Promise(function (resolve, reject) {
-          var tx = db.transaction(STORE, "readwrite");
-          tx.objectStore(STORE).put(data, KEY);
-          tx.oncomplete = function () {
-            resolve();
-          };
-          tx.onerror = function () {
-            reject(tx.error);
-          };
-          tx.onabort = function () {
-            reject(tx.error || new Error("transaction aborted"));
-          };
-        });
-      })
-      .then(function () {
-        try {
-          localStorage.removeItem(LS_KEY);
-        } catch (e) {}
-      })
-      .catch(function (err) {
-        localStorage.setItem(LS_KEY, JSON.stringify(data));
-        return err;
-      });
+    if (!window.YihanData || !window.YihanData.set) {
+      return Promise.reject(new Error("storage unavailable"));
+    }
+    return window.YihanData.set(KEY, data);
   }
 
   function clearSaved() {
-    return openDB()
-      .then(function (db) {
-        return new Promise(function (resolve, reject) {
-          var tx = db.transaction(STORE, "readwrite");
-          tx.objectStore(STORE).delete(KEY);
-          tx.oncomplete = function () {
-            resolve();
-          };
-          tx.onerror = function () {
-            reject(tx.error);
-          };
-        });
-      })
-      .catch(function () {})
-      .then(function () {
-        try {
-          localStorage.removeItem(LS_KEY);
-        } catch (e) {}
-      });
+    if (!window.YihanData || !window.YihanData.remove) {
+      return Promise.resolve();
+    }
+    return window.YihanData.remove(KEY);
   }
 
   /* ---------- data ---------- */
@@ -879,6 +800,15 @@
     if (coverRemove) coverRemove.hidden = !hasCustomCover;
   }
 
+  function setCoverArt(hasCover) {
+    if (!coverEl || !window.YihanCoverArt) return;
+    if (hasCover) {
+      window.YihanCoverArt.detach(coverEl, ".np-cover-art");
+    } else {
+      window.YihanCoverArt.restore(coverEl, ".np-cover-art");
+    }
+  }
+
   function applyCover(record) {
     if (!coverImg) return Promise.resolve();
     var customUrl =
@@ -887,10 +817,18 @@
         : "";
     var url = customUrl || defaultCoverSrc;
 
+    if (window.YihanData && window.YihanData.setCoverHint) {
+      window.YihanData.setCoverHint(projectKey, !!url);
+    }
+    if (window.YihanData && window.YihanData.cacheCover) {
+      window.YihanData.cacheCover(projectKey, customUrl || "");
+    }
+
     if (!url) {
       coverImg.onerror = null;
       coverImg.removeAttribute("src");
       updateCoverUI(false, false);
+      setCoverArt(false);
       return Promise.resolve();
     }
 
@@ -907,12 +845,14 @@
         coverImg.onerror = null;
         coverImg.removeAttribute("src");
         updateCoverUI(false, false);
+        setCoverArt(false);
         if (customUrl) showToast("封面图片加载失败");
         settle();
       };
       coverImg.onload = settle;
       coverImg.src = url;
       updateCoverUI(!!customUrl, true);
+      setCoverArt(true);
       if (coverImg.complete) settle();
     });
   }
@@ -1504,6 +1444,10 @@
 
   var savedReady = readSaved()
     .then(function (saved) {
+      document.documentElement.classList.remove("page-text-pending");
+      if (window.YihanData && window.YihanData.writeMirror) {
+        window.YihanData.writeMirror(KEY, saved || null);
+      }
       if (saved) {
         applyData(saved);
         refreshRepo(false);
@@ -1526,7 +1470,7 @@
     });
   }
 
-  window.addEventListener("pageshow", function () {
-    loadCover();
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) loadCover();
   });
 })();

@@ -45,6 +45,10 @@
   }
 
   function apply(entry, record) {
+    document.documentElement.classList.remove("work-text-pending");
+    if (window.YihanData && window.YihanData.writeMirror) {
+      window.YihanData.writeMirror("project:" + entry.key, record || null);
+    }
     var title =
       record && typeof record.title === "string" ? record.title.trim() : "";
     if (entry.indexName) {
@@ -71,7 +75,8 @@
     refresh(entry, finishInitial);
   });
 
-  window.addEventListener("pageshow", function () {
+  window.addEventListener("pageshow", function (event) {
+    if (!event.persisted) return;
     entries.forEach(function (entry) {
       refresh(entry, null);
     });

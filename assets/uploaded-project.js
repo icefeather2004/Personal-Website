@@ -37,6 +37,7 @@
   var initialReady = false;
 
   function finishInitial() {
+    document.documentElement.classList.remove("detail-text-pending");
     if (initialReady) return;
     initialReady = true;
     if (window.YihanReady) window.YihanReady.done();
@@ -81,7 +82,20 @@
 
       var coverPromise = Promise.resolve();
 
+      if (window.YihanData && window.YihanData.setCoverHint) {
+        window.YihanData.setCoverHint("upload:" + id, !!record.cover);
+      }
+      if (window.YihanData && window.YihanData.cacheCover) {
+        window.YihanData.cacheCover("upload:" + id, record.cover || "");
+      }
+      if (window.YihanData && window.YihanData.writeMirror) {
+        window.YihanData.writeMirror("uploads:" + id, record);
+      }
+
       if (record.cover && coverImg && coverEl) {
+        if (window.YihanCoverArt) {
+          window.YihanCoverArt.detach(coverEl, ".uploaded-cover-art");
+        }
         coverPromise = new Promise(function (resolve) {
           var settled = false;
 
@@ -95,6 +109,9 @@
             coverImg.hidden = true;
             coverImg.removeAttribute("src");
             coverEl.classList.remove("has-cover");
+            if (window.YihanCoverArt) {
+              window.YihanCoverArt.restore(coverEl, ".uploaded-cover-art");
+            }
             settle();
           };
           coverImg.onload = settle;
@@ -103,6 +120,8 @@
           coverEl.classList.add("has-cover");
           if (coverImg.complete) settle();
         });
+      } else if (coverEl && window.YihanCoverArt) {
+        window.YihanCoverArt.restore(coverEl, ".uploaded-cover-art");
       }
 
       if (deleteBtn) {

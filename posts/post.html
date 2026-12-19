@@ -8,68 +8,27 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
-    <script>
-      (function () {
-        var root = document.documentElement;
-        root.classList.add("js", "site-loading");
-        setTimeout(function () {
-          root.classList.remove("site-loading");
-        }, 3000);
-        try {
-          var t = localStorage.getItem("theme");
-          if (t === "light" || t === "dark") {
-            root.dataset.theme = t;
-          } else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) {
-            root.dataset.theme = "dark";
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="../assets/theme-init.js"></script>
     <link rel="stylesheet" href="../assets/styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">跳到主要内容</a>
 
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="np-back-link" href="../index.html#posts" aria-label="返回帖子列表">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m15 4.5-7.5 7.5L15 19.5" />
-          </svg>
-          <span class="np-crumb-current" id="post-crumb">帖子</span>
-        </a>
-
-        <div class="header-side">
-          <a class="brand" href="../index.html" aria-label="Yihan 首页">
-            <span class="brand-avatar" aria-hidden="true">
-              <span class="brand-avatar-initial">Y</span>
-              <img class="brand-avatar-img" id="brand-avatar" alt="" hidden />
-            </span>
-            <span class="brand-name">Yihan</span>
-          </a>
-
-          <button
-            class="theme-toggle"
-            type="button"
-            aria-label="切换深色模式"
-            title="切换深色模式"
-          >
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5 8.5 8.5 0 1 0 20.5 14.1Z" />
-            </svg>
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-            </svg>
-          </button>
-        </div>
-      </div>
-    </header>
+    <header
+      class="site-header"
+      data-site-header
+      data-home="../index.html"
+      data-back="../index.html#posts"
+      data-back-label="返回帖子列表"
+      data-crumb="帖子"
+      data-crumb-id="post-crumb"
+    ></header>
+    <script src="../assets/site-chrome.js"></script>
 
     <main id="main" class="np-page uploaded-page">
       <div class="np-container">
         <div class="np-cover uploaded-cover" id="post-cover">
-          <img class="uploaded-cover-img" id="post-cover-img" alt="" />
+          <img class="uploaded-cover-img" id="post-cover-img" alt="" decoding="async" />
           <div class="uploaded-cover-art" aria-hidden="true">
             <svg viewBox="0 0 1120 260" fill="none" preserveAspectRatio="xMidYMid slice">
               <defs>
@@ -122,6 +81,7 @@
             </div>
           </div>
         </article>
+    <script src="../assets/detail-text.js"></script>
 
         <div class="uploaded-error" id="post-error" hidden>
           <h1>帖子不存在</h1>
@@ -131,16 +91,14 @@
       </div>
     </main>
 
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <p>© <span data-year>2026</span> Yihan · 保持好奇，持续构建。</p>
-        <a href="#main">回到顶部</a>
-      </div>
-    </footer>
+    <footer class="site-footer" data-site-footer></footer>
 
+    <script src="../assets/site-chrome.js"></script>
+    <script src="../assets/cover-art.js" defer></script>
     <script src="../assets/site-data.js" defer></script>
     <script src="../assets/site-avatar.js" defer></script>
     <script src="../assets/main.js" defer></script>
+    <script src="../assets/collection-data.js" defer></script>
     <script src="../assets/posts-data.js" defer></script>
     <script src="../assets/post-view.js" defer></script>
   </body>

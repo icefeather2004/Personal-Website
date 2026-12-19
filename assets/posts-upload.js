@@ -83,6 +83,7 @@
       var img = document.createElement("img");
       img.alt = "";
       img.loading = "lazy";
+      img.decoding = "async";
       img.src = meta.cover;
       cover.appendChild(img);
     } else {
@@ -109,6 +110,13 @@
     return article;
   }
 
+  var mobileQuery =
+    window.matchMedia && window.matchMedia("(max-width: 760px)");
+
+  function postCoverRadius() {
+    return mobileQuery && mobileQuery.matches ? 14 : 16;
+  }
+
   function renderPosts() {
     return window.YihanPosts.getIndex()
       .then(function (index) {
@@ -121,7 +129,14 @@
           return list;
         }
         list.forEach(function (meta) {
-          grid.appendChild(createCard(meta));
+          var card = createCard(meta);
+          grid.appendChild(card);
+          if (window.YihanSquircle) {
+            window.YihanSquircle.observe(
+              card.querySelector(".post-card-cover"),
+              postCoverRadius
+            );
+          }
         });
         return list;
       })
@@ -129,30 +144,6 @@
         grid.innerHTML = EMPTY_HTML;
         return [];
       });
-  }
-
-  function waitForImage(img) {
-    return new Promise(function (resolve) {
-      if (img.complete) {
-        resolve();
-        return;
-      }
-      var done = false;
-      function finish() {
-        if (done) return;
-        done = true;
-        resolve();
-      }
-      img.addEventListener("load", finish, { once: true });
-      img.addEventListener("error", finish, { once: true });
-    });
-  }
-
-  function waitForCovers() {
-    var imgs = Array.prototype.slice.call(
-      grid.querySelectorAll(".post-card-cover img")
-    );
-    return Promise.all(imgs.map(waitForImage));
   }
 
   /* ---------- modal ---------- */
@@ -208,54 +199,10 @@
   }
 
   function coverFileToDataUrl(file) {
-    return new Promise(function (resolve, reject) {
-      if (
-        !file ||
-        !file.type ||
-        file.type.indexOf("image/") !== 0 ||
-        file.type === "image/svg+xml"
-      ) {
-        reject(new Error("请选择 PNG / JPG / WebP / GIF 图片"));
-        return;
-      }
-      if (file.size > 20 * 1024 * 1024) {
-        reject(new Error("封面图片超过 20MB"));
-        return;
-      }
-      var url = URL.createObjectURL(file);
-      var img = new Image();
-      img.onload = function () {
-        try {
-          var max = 1280;
-          var w = img.naturalWidth || max;
-          var h = img.naturalHeight || max;
-          var scale = Math.min(1, max / Math.max(w, h));
-          var cw = Math.max(1, Math.round(w * scale));
-          var ch = Math.max(1, Math.round(h * scale));
-          var canvas = document.createElement("canvas");
-          canvas.width = cw;
-          canvas.height = ch;
-          canvas.getContext("2d").drawImage(img, 0, 0, cw, ch);
-          var out = "";
-          try {
-            out = canvas.toDataURL("image/webp", 0.86);
-          } catch (e) {}
-          if (!out || out.indexOf("data:image/webp") !== 0) {
-            out = canvas.toDataURL("image/jpeg", 0.86);
-          }
-          URL.revokeObjectURL(url);
-          resolve(out);
-        } catch (e) {
-          URL.revokeObjectURL(url);
-          reject(new Error("封面处理失败"));
-        }
-      };
-      img.onerror = function () {
-        URL.revokeObjectURL(url);
-        reject(new Error("图片无法读取"));
-      };
-      img.src = url;
-    });
+    if (!window.YihanImage) {
+      return Promise.reject(new Error("图片处理组件未加载"));
+    }
+    return window.YihanImage.fileToDataUrl(file, 1280, 0.86);
   }
 
   function handleParsed(result) {
@@ -329,7 +276,7 @@
       .then(function () {
         saving = false;
         closeModal();
-        return renderPosts().then(waitForCovers);
+        return renderPosts();
       })
       .then(function () {
         showToast("帖子已发布");
@@ -422,17 +369,9 @@
     if (event.key === "Escape" && !modal.hidden) closeModal();
   });
 
-  window.addEventListener("pageshow", function () {
-    renderPosts().then(waitForCovers);
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) renderPosts();
   });
 
-  if (window.YihanReady) window.YihanReady.register();
-  renderPosts()
-    .then(waitForCovers)
-    .then(function () {
-      if (window.YihanReady) window.YihanReady.done();
-    })
-    .catch(function () {
-      if (window.YihanReady) window.YihanReady.done();
-    });
+  renderPosts();
 })();

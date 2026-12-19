@@ -34,7 +34,6 @@
   var saving = false;
   var lastFocus = null;
   var toastTimer = null;
-  var webpSupport = null;
 
   var PLACEHOLDER_IMAGE =
     "data:image/svg+xml;charset=utf-8," +
@@ -60,10 +59,6 @@
     statusEl.textContent = text || "";
     statusEl.className = "upload-status";
     if (mode) statusEl.classList.add("is-" + mode);
-  }
-
-  function pad2(n) {
-    return n < 10 ? "0" + n : String(n);
   }
 
   function cleanText(text) {
@@ -101,12 +96,7 @@
     );
   }
 
-  function uploadedYear(meta) {
-    var d = new Date(meta.createdAt || Date.now());
-    return isNaN(d.getTime()) ? String(new Date().getFullYear()) : String(d.getFullYear());
-  }
-
-  function createUploadedToc(meta, number) {
+  function createUploadedToc(meta) {
     var li = document.createElement("li");
     li.className = "is-uploaded";
     var link = document.createElement("a");
@@ -119,7 +109,7 @@
     return li;
   }
 
-  function createUploadedSlide(meta, number) {
+  function createUploadedSlide(meta) {
     var slideId = "project-upload-" + meta.id;
     var titleId = slideId + "-title";
     var slide = document.createElement("a");
@@ -128,33 +118,22 @@
     slide.href = "projects/uploaded.html?id=" + encodeURIComponent(meta.id);
     slide.setAttribute("aria-labelledby", titleId);
 
-    var art = document.createElement("div");
-    art.className = "project-tile-art";
-    art.setAttribute("aria-hidden", "true");
-    art.innerHTML = defaultArt(slideId);
-    slide.appendChild(art);
-
     if (meta.cover) {
       var img = document.createElement("img");
       img.className = "project-tile-img";
+      img.loading = "lazy";
+      img.decoding = "async";
       img.src = meta.cover;
       img.alt = "";
       slide.classList.add("has-cover");
       slide.appendChild(img);
+    } else {
+      var art = document.createElement("div");
+      art.className = "project-tile-art";
+      art.setAttribute("aria-hidden", "true");
+      art.innerHTML = defaultArt(slideId);
+      slide.appendChild(art);
     }
-
-    var top = document.createElement("div");
-    top.className = "project-tile-top";
-    top.innerHTML =
-      '<span class="project-tile-index"></span>' +
-      '<span class="project-tile-year"></span>' +
-      '<span class="project-tile-open" aria-hidden="true">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>' +
-      "</span>";
-    top.querySelector(".project-tile-index").textContent = pad2(number);
-    top.querySelector(".project-tile-year").textContent =
-      uploadedYear(meta) + " · 文档";
-    slide.appendChild(top);
 
     var overlay = document.createElement("div");
     overlay.className = "project-tile-overlay";
@@ -190,17 +169,12 @@
     );
   }
 
-  function staticSlideCount() {
-    return carousel.querySelectorAll(".project-tile:not(.is-uploaded)").length;
-  }
-
   function renderUploads(callback) {
     return window.YihanUploads.getIndex().then(function (index) {
       removeUploadedNodes();
-      var base = staticSlideCount();
-      index.forEach(function (meta, i) {
-        tocList.appendChild(createUploadedToc(meta, base + i + 1));
-        carousel.appendChild(createUploadedSlide(meta, base + i + 1));
+      index.forEach(function (meta) {
+        tocList.appendChild(createUploadedToc(meta));
+        carousel.appendChild(createUploadedSlide(meta));
       });
       window.WorkCarousel.refresh();
       if (typeof callback === "function") callback(index);
@@ -337,7 +311,7 @@
             if (index >= 0) window.WorkCarousel.goTo(index);
           }
         }).then(function () {
-          showToast("项目已添加，可以上下滑动查看");
+          showToast("项目已添加，可点击目录或箭头切换查看");
         });
       })
       .catch(function (error) {
@@ -1075,93 +1049,11 @@
 
   /* ---------- image resolution ---------- */
 
-  function supportsWebp() {
-    if (webpSupport !== null) return webpSupport;
-    try {
-      var canvas = document.createElement("canvas");
-      canvas.width = 1;
-      canvas.height = 1;
-      webpSupport = canvas
-        .toDataURL("image/webp")
-        .indexOf("data:image/webp") === 0;
-    } catch (e) {
-      webpSupport = false;
-    }
-    return webpSupport;
-  }
-
-  function mimeForName(name) {
-    var ext = String(name || "").split(".").pop().toLowerCase();
-    return (
-      {
-        png: "image/png",
-        jpg: "image/jpeg",
-        jpeg: "image/jpeg",
-        webp: "image/webp",
-        gif: "image/gif",
-        svg: "image/svg+xml",
-        avif: "image/avif",
-        bmp: "image/bmp"
-      }[ext] || ""
-    );
-  }
-
-  function bytesToDataUrl(bytes, mime) {
-    return new Promise(function (resolve, reject) {
-      var reader = new FileReader();
-      reader.onload = function () {
-        resolve(reader.result);
-      };
-      reader.onerror = function () {
-        reject(reader.error);
-      };
-      reader.readAsDataURL(new Blob([bytes], { type: mime }));
-    });
-  }
-
-  function loadImage(url) {
-    return new Promise(function (resolve, reject) {
-      var img = new Image();
-      img.onload = function () {
-        resolve(img);
-      };
-      img.onerror = function () {
-        reject(new Error("image load failed"));
-      };
-      img.src = url;
-    });
-  }
-
   function compressImage(dataUrl, mime) {
-    if (mime === "image/gif" || mime === "image/svg+xml") {
-      return Promise.resolve(dataUrl);
+    if (window.YihanImage) {
+      return window.YihanImage.shrinkDataUrl(dataUrl, mime, 1600, 0.88);
     }
-    return loadImage(dataUrl)
-      .then(function (img) {
-        var max = 1600;
-        var width = img.naturalWidth || max;
-        var height = img.naturalHeight || max;
-        var scale = Math.min(1, max / Math.max(width, height));
-        var w = Math.max(1, Math.round(width * scale));
-        var h = Math.max(1, Math.round(height * scale));
-        var canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        var ctx = canvas.getContext("2d");
-        var useWebp = supportsWebp();
-        if (!useWebp) {
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, w, h);
-        }
-        ctx.drawImage(img, 0, 0, w, h);
-        var out = useWebp
-          ? canvas.toDataURL("image/webp", 0.88)
-          : canvas.toDataURL("image/jpeg", 0.86);
-        return out || dataUrl;
-      })
-      .catch(function () {
-        return dataUrl;
-      });
+    return Promise.resolve(dataUrl);
   }
 
   function imageFromZip(entry, zip) {
@@ -1220,39 +1112,7 @@
 
   /* ---------- init ---------- */
 
-  function waitForImage(img) {
-    return new Promise(function (resolve) {
-      if (!img || img.complete) {
-        resolve();
-        return;
-      }
-      var done = false;
-      function finish() {
-        if (done) return;
-        done = true;
-        resolve();
-      }
-      img.addEventListener("load", finish, { once: true });
-      img.addEventListener("error", finish, { once: true });
-    });
-  }
-
-  function waitForUploadedCovers() {
-    var imgs = Array.prototype.slice.call(
-      carousel.querySelectorAll(".project-tile.is-uploaded .project-tile-img")
-    );
-    return Promise.all(imgs.map(waitForImage));
-  }
-
   window.YihanHtmlImport = { parseFile: parseFile };
 
-  if (window.YihanReady) window.YihanReady.register();
-  renderUploads()
-    .then(waitForUploadedCovers)
-    .then(function () {
-      if (window.YihanReady) window.YihanReady.done();
-    })
-    .catch(function () {
-      if (window.YihanReady) window.YihanReady.done();
-    });
+  renderUploads();
 })();

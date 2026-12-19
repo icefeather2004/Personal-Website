@@ -3,6 +3,9 @@
 
   var carousel = document.getElementById("work-carousel");
   var list = document.querySelector(".work-index-list");
+  var controls = document.getElementById("work-carousel-controls");
+  var prevBtn = document.getElementById("work-prev-btn");
+  var nextBtn = document.getElementById("work-next-btn");
   if (!carousel) return;
 
   var slides = [];
@@ -12,6 +15,15 @@
   var resizeTimer = null;
   var motionQuery =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  var mobileQuery =
+    window.matchMedia && window.matchMedia("(max-width: 760px)");
+
+  function updateSquircle() {
+    if (!window.YihanSquircle) return;
+    window.YihanSquircle.observe(carousel, function () {
+      return mobileQuery && mobileQuery.matches ? 18 : 24;
+    });
+  }
 
   function behaviour() {
     return motionQuery && motionQuery.matches ? "auto" : "smooth";
@@ -39,7 +51,9 @@
   }
 
   function setActive(index) {
-    activeIndex = Math.max(0, Math.min(slides.length - 1, index));
+    activeIndex = slides.length
+      ? Math.max(0, Math.min(slides.length - 1, index))
+      : 0;
     links.forEach(function (link, i) {
       var isActive = i === activeIndex;
       link.classList.toggle("is-active", isActive);
@@ -50,6 +64,16 @@
         link.removeAttribute("aria-current");
       }
     });
+
+    if (controls) {
+      controls.hidden = slides.length <= 1;
+    }
+    if (prevBtn) {
+      prevBtn.disabled = activeIndex <= 0;
+    }
+    if (nextBtn) {
+      nextBtn.disabled = activeIndex >= slides.length - 1;
+    }
   }
 
   function indexFromScroll() {
@@ -60,6 +84,7 @@
   function refresh() {
     collect();
     setActive(indexFromScroll());
+    updateSquircle();
   }
 
   function goTo(index) {
@@ -101,6 +126,18 @@
       collect();
       var index = slides.indexOf(slide);
       if (index >= 0) goTo(index);
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", function () {
+      goTo(activeIndex - 1);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", function () {
+      goTo(activeIndex + 1);
     });
   }
 
