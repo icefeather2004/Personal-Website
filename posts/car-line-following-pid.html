@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>用质心算法和PID解决智能车的循迹问题 · Yihan</title>
+    <meta name="description" content="寻迹小车，本质上由三部分组成：传感器（负责检测），主控（负责处理控制逻辑）、执行器（电机驱动的车轮）。" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <script src="../assets/theme-init.js"></script>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header
+      class="site-header"
+      data-site-header
+      data-home="../index.html"
+      data-back="../index.html#posts"
+      data-back-label="返回帖子列表"
+      data-crumb="用质心算法和PID解决智能车的循迹问题"
+    ></header>
+    <script src="../assets/site-chrome.js"></script>
+
+    <main id="main" class="np-page uploaded-page">
+      <div class="np-container">
+        <div class="np-cover uploaded-cover has-cover" id="post-cover">
+          <img class="uploaded-cover-img" id="post-cover-img" src="../assets/covers/car-line-following-pid.html.webp" alt="" decoding="async" />
+          <div class="uploaded-cover-art" aria-hidden="true">
+            <svg viewBox="0 0 1120 260" fill="none" preserveAspectRatio="xMidYMid slice">
+              <rect width="1120" height="260" fill="#0a0a0c" />
+              <rect x="520" y="88" width="80" height="104" rx="10" stroke="#ffffff" stroke-width="2.5" />
+              <path d="M538 116h44M538 138h44M538 160h28" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <article class="np-doc" id="post-doc">
+          <div class="np-head">
+            <h1 class="np-title" id="post-title">用质心算法和PID解决智能车的循迹问题</h1>
+            <p class="np-lede" id="post-summary">寻迹小车，本质上由三部分组成：传感器（负责检测），主控（负责处理控制逻辑）、执行器（电机驱动的车轮）。</p>
+          </div>
+
+          <dl class="np-props">
+            <div class="np-prop">
+              <dt><span>来源</span></dt>
+              <dd class="np-prop-val">Notion HTML</dd>
+            </div>
+            <div class="np-prop">
+              <dt><span>发布时间</span></dt>
+              <dd class="np-prop-val" id="post-date">2026.12.19</dd>
+            </div>
+            <div class="np-prop">
+              <dt><span>文件</span></dt>
+              <dd class="np-prop-val" id="post-file">用质心算法和PID解决智能车的循迹问题.html</dd>
+            </div>
+          </dl>
+
+          <hr class="np-rule" />
+
+          <div class="np-content uploaded-content" id="post-content"><p>寻迹小车，本质上由三部分组成：传感器（负责检测），主控（负责处理控制逻辑）、执行器（电机驱动的车轮）。</p><p>在初学单片机做循迹小车的时候，我曾用非常多的判断条件和函数来控制小车实现巡线、转弯等功能，但是最终的结果很难让人满意，因为循迹的准确性靠不断堆判断条件来实现，场景变化后现有的判断条件不一定能完全适应，并且很难考虑到所有可能遇到的情况：</p><p>显而易见，靠if、else堆砌而成的代码不仅降低了易读性，在遇到复杂场景还极有可能因为缺少没有考虑到的判断条件而失效，如果有一种方法能对传感器接收到的数据进行实时计算得出合适的结果来控制小车，这将是一个完美的解法，在这里就引出了自动控制领域非常常见的软件算法：PID。</p><p><strong>这里我们简单的说明一下PID：</strong></p><figure><img src="data:image/webp;base64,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" alt="" loading="lazy"></figure><p>用一个非常经典的例子来解释PID：如果有一架直升机，以地平面为0参考点，我们希望它升到1000米的高空，于是设定一个<strong>目标值</strong>500，但是目前直升机还停留在地面上，我们认为它的实际高度就是0，而目标值是500，实际高度和目标高度之间相差的这500我们叫他<strong>误差</strong>，此时发动直升机，直升机升到了500米的高空，此时，<strong>实际值和目标值之间的差值误差</strong>减少到0，达到了我们的目标。</p><p>但是我们设定的目标单位是高度米，而驱动直升机的是发动机带动的螺旋桨，螺旋桨是靠旋转来给直升机提供升力，它的单位是转速，直升机又是如何将高度这一目标转化为螺旋桨需要多少转速的，这时候我们不妨将这个关系用公式推导一下：</p><p>螺旋桨需要的转速 = 我们设定的抬升高度，</p><p>这显然不成立，但是如果我们设定一个比例系数，将他与设定的目标相乘：螺旋桨需要的转速 = 比例系数 × 我们设定的抬升高度，这时候，为了使两单位统一，我们可以通过调节比例系数的大小，将高度这一单位映射为螺旋桨的转速，这样就解决了单位不同的问题，而此时形成的公式就是PID的一项，我们叫他比例项：</p><p>Error（误差） = Target（目标值） - Actual（实际值）；</p><p>PID输出 = Kp（比例系数） * ErrorCurrent（当前误差）</p><p>而Kp，也就是前文提到的用来调节两种单位映射关系的比例系数。</p><p>这个简单的映射关系看似能满足我们的需求了，但是单单只有这一项会出现一个问题，直升机停在地面上的时候，误差达到了500，Kp * 500的输出值会传递到发动机上，此时发动机会以最大的转速抬升机身想去消除这个误差，随着直升机升高误差减小，输出到发动机的值也在减小，但是由于初始的输出值太大，机身不可避免的会超出目标高度，此时出现了负向误差，经过公式的计算输出又变成负值试图将机身高度降下去，但是机身还是没办法精准地落在目标高度上，此时机身高度又比目标值偏低了一些，为了修正误差，发动机提高转速再度把机身拉起来，如此循环往复，机身一直在目标点上下盘旋，没办法稳稳地保持在目标高度上，这种现象一般被称为震荡，如果我们加大比例系数，震荡会更加严重，如果调小比例系数，机身可能由于输出到发动机地数值较小而达不到设定高度，为了解决这个问题，引入PID的另外一项：微分项。</p><p>微分，这个名字一出来你可能会想到复杂的方程，其实PID中的微分是非常好理解的：用大白话说就是—加阻尼，抑制过高的变化频率。</p><p>我们可以绘制一个函数图像反应误差的变化趋势，横轴表示时间，纵轴则是误差的大小，例如我们取一段直升机在上升阶段马上接近目标值了，此时误差是下降的，误差的曲线也是下降的，此时，我们截取其中一个时刻，在这个时刻之前再取一个时刻，这两个时刻间隔了Δt的时间，在我们观察截取的这一小段图像，对图像做切线可以得到一个斜率，这个斜率就是ΔError—-误差的变化率，也就是求导。</p><p>通过微分项的公式能帮助我们更好的理解：比例系数 * 当前误差 - 上次误差</p><p>由于PID的目的是不断减小直至消除误差，所以无论他如何变化，误差都是在往减小的趋势上靠拢，所以无论如何本次的误差总会比上次的误差更小，当前误差和上次误差这么一作差肯定会得到一个负数，而这个代表两个误差之间差值的负数就是误差的变化率ΔError。</p><p>既然它作为PID的一项，理所当然的就要和之前的比例项相加，这时候我们就能意识到一个问题，由于ΔError一直是负数，所以公式每计算一次，比例项都会与微分项相减，误差越大，本次误差和上次误差的差值越大，误差变化率越大，作为被减数的微分项就越大，而比例项与微分项的差值是作为结果输出的，反映出的现象就是误差增大，由于微分项的存在会抑制误差的变化，因为误差每改变一次，输出端就会减小一次比例系数和误差变化率的乘积，也就是说，微分项会反向阻止误差的大幅变化，这就是阻尼—-变得越快，施加的阻力越大,通过调节微分项比例系数，可以调整施加的阻尼大小。</p><p>此时的PID输出 = Kp * Error + Kd （微分项比例系数）* （ErrorCurrent（当前误差） - ErrorPrevious （上次误差） ）</p><p>既然有了微分项来抑制只有比例项而出现的震荡，直升机总能稳定的保持在设定高度了吧，是的，直升机停在了500米，很稳定，那么我们接着把目标高度拉到1000米，这时候问题出现了，直升机很稳定的攀升到900米的高空，就再也不升高了，误差也维持在了一个范围内，于是我们调高了Kp和Kd，但是直升机只能提升有限的高度，甚至在继续加大比例系数的时候又出现了震荡的情况！</p><p>这是由于直升机在升高的过程中需要克服空气阻力、重力等因素的影响，我们原本设定的1000米如果在理想情况下是没有问题的，设定好的比例系数使PID提供恰到好处的输出控制螺旋桨发动机，但是遇到现实情况的阻力，原本在理想状态设定目标值对应的PID输出就不够了，螺旋桨需要更高的转速去克服阻力，我们此时需要将目标值再提高，让螺旋桨的转速再提高才能达到我们原本的设定高度，但是此时目标值已经超出了我们需要的目标，破坏了原本的映射关系，因此，我们需要PID算法的最后一部分：积分。</p><p>先列出积分项的公式：积分项系数 * 误差的累加和</p><p>通过公式和刚才的例子可以很直观地理解：如果遇到比例项和微分项都无法消除的一点点误差，就通过不断累加误差，并且加入到PID输出，如果遇到设定目标但无法达到的场景，积分项会对当前存在的误差不断进行累加，此时输出会不断增大，直至克服掉外力干扰达到了设定目标，此时误差为0，积分项也不再累加。</p><p>最后我们将P、I、D三项结合在一起，就合成了PID的基本公式：</p><p>PIDOut = Kp * ErrorCurrent + Ki * ErrorInt +Kd * （ErrorCurrent - ErrorPrevious）；</p><p>对比一下PID的数学运算公式，好像也没有特别难，但是理论归理论，怎么利用这个公式才是最重要的。</p><pre><code>uint8_t BaseSpeed = 40;
+
+uint16_t Sensor_GPIO()//获取传感器数据
+{
+	static uint16_t GPIOData = 0x00;
+
+	if(OUT1_STATE == 0) GPIOData |= 0x80; else GPIOData &amp;= ~0x80;
+	if(OUT2_STATE == 0) GPIOData |= 0x40; else GPIOData &amp;= ~0x40;
+	if(OUT3_STATE == 0) GPIOData |= 0x20; else GPIOData &amp;= ~0x20;
+//	if(OUT4_STATE == 0) GPIOData |= 0x10; else GPIOData &amp;= ~0x10;
+//	if(OUT5_STATE == 0) GPIOData |= 0x08; else GPIOData &amp;= ~0x08;
+	if(OUT6_STATE == 0) GPIOData |= 0x04; else GPIOData &amp;= ~0x04;
+	if(OUT7_STATE == 0) GPIOData |= 0x02; else GPIOData &amp;= ~0x02;
+	if(OUT8_STATE == 0) GPIOData |= 0x01; else GPIOData &amp;= ~0x01;
+
+	return GPIOData;
+}
+
+
+PID_Struct Tracking = {
+
+		.Kp = 2.3,
+		.Ki = 0.2,
+		.Kd = 1.2 ,
+
+		.OutMax = 100,
+		.CumMax = 80,
+};
+
+void SensorCheck(uint16_t n)//判断误差
+{
+	switch(n)
+	{
+		case 0x18 ://直行
+		Tracking.ErrorCurr = 0;
+		set_direction(0);
+		break;
+
+		case 0x08 ://直行
+		Tracking.ErrorCurr = 0;
+		set_direction(0);
+		break;
+
+		case 0x10 ://直行
+		Tracking.ErrorCurr = 0;
+		set_direction(0);
+		break;
+
+		case 0x38 ://直行
+		Tracking.ErrorCurr = 0;
+		set_direction(0);
+		break;
+
+		case 0x1C ://直行
+		Tracking.ErrorCurr = 0;
+		set_direction(0);
+		break;
+
+		case 0x20 ://微微偏左
+		Tracking.ErrorCurr = -2;
+		set_direction(-2);
+		break;
+
+		case 0x40 ://偏左
+		Tracking.ErrorCurr = -4;
+		set_direction(-4);
+		break;
+
+		case 0x80 ://严重偏左
+		Tracking.ErrorCurr = -15;
+		set_direction(-10);
+		break;
+
+		case 0x04 ://微微偏右
+		Tracking.ErrorCurr = 2;
+		set_direction(2);
+		break;
+
+		case 0x02 ://偏右
+		Tracking.ErrorCurr = 4;
+		set_direction(4);
+		break;
+
+		case 0x01 ://严重偏右
+		Tracking.ErrorCurr = 15;
+		set_direction(10);
+		break;
+
+		//90度左转
+		case 0xF0 :
+			Tracking.ErrorCurr = -15;
+			set_direction(-10);
+		break;
+
+		case 0xF8 :
+			Tracking.ErrorCurr = -15;
+			set_direction(-10);
+		break;
+
+		//90度右转
+		case 0x0F :
+			Tracking.ErrorCurr = 15;
+			set_direction(10);
+		break;
+
+		case 0x1F :
+			Tracking.ErrorCurr = 15;
+			set_direction(10);
+		break;
+
+		//小车出线了，传感器没返回数据，或返回的数据不在判断范围内，保持上次误差（按照此前的状态行驶）
+		default:
+		Tracking.ErrorCurr = Tracking.ErrorPre;
+		break;
+	}
+}
+
+void Dynamic_BaseSpeed_Adjustment()//动态基准速度调整
+{
+	if(fabs(Tracking.ErrorCurr)&gt;=20)
+	{
+		BaseSpeed = 0;
+	}else if(fabs(Tracking.ErrorCurr)&gt;4)
+	{
+		BaseSpeed = 0;
+	}else {
+		BaseSpeed = 40;
+	}
+}
+
+
+void TracingPID()//pid循迹控制
+{
+
+	SensorCheck(Sensor_GPIO());//读取传感器数据并获取误差
+
+	PID_Calculate(&amp;Tracking);//传入结构体变量地址
+
+	Dynamic_BaseSpeed_Adjustment();
+
+	//pid输出作为占空比驱动电机
+	/*小车位于线中间pid输出0，两轮均按照基准速度BaseSpeed转，小车直线行驶，小车偏左时，
+	 * 误差为负值pid计算输出值为负值，左轮获得的占空比为基准速度加pid输出值，右轮获得占
+	 * 空比为基准速度减去pid输出值，此时小车右转直至误差消失，小车偏右，误差为正值，pid
+	 * 计算结果为正数，此时左轮获得基准速度减去pid输出的占空比，右轮获得基准速度加pid输
+	 * 出的占空比，小车左转，直至回到中线位置，误差消失，pid输出0 */
+
+	Set_speed(left,BaseSpeed - Tracking.Out);
+    Set_speed(right, BaseSpeed + Tracking.Out);
+}</code></pre><pre><code>uint16_t Sensor_GPIO()//获取传感器数据
+{
+	static uint16_t GPIOData = 0x00;
+
+	if(OUT1_STATE == 0) GPIOData |= 0x80; else GPIOData &amp;= ~0x80;
+	if(OUT2_STATE == 0) GPIOData |= 0x40; else GPIOData &amp;= ~0x40;
+	if(OUT3_STATE == 0) GPIOData |= 0x20; else GPIOData &amp;= ~0x20;
+	if(OUT4_STATE == 0) GPIOData |= 0x10; else GPIOData &amp;= ~0x10;
+	if(OUT5_STATE == 0) GPIOData |= 0x08; else GPIOData &amp;= ~0x08;
+	if(OUT6_STATE == 0) GPIOData |= 0x04; else GPIOData &amp;= ~0x04;
+	if(OUT7_STATE == 0) GPIOData |= 0x02; else GPIOData &amp;= ~0x02;
+	if(OUT8_STATE == 0) GPIOData |= 0x01; else GPIOData &amp;= ~0x01;
+
+	return GPIOData;
+}
+
+PID_Struct Tracking = {//pid循迹结构体变量
+
+		.Kp = 2.5,
+		.Ki = 0,
+		.Kd = 1.8,
+
+		.OutMax = 100,
+		.CumMax = 80,
+};
+
+PID_Struct MPUAngle = {//角度闭环控制结构体变量
+		.Kp = 2,
+		.Ki = 0,
+		.Kd = 0,
+
+		.OutMax = 100,
+		.CumMax = 80,
+};
+
+void WeightSum_Tracking(uint16_t n)//权重平均值法判断误差
+{
+	int32_t Sum = 0;//记录传感器触发数量，用于计算累加和平均数
+	int32_t WeightInt = 0;//权重累加
+
+	int8_t Weight[]={-15,-4,-2,-1,1,2,4,15};//设置八个传感器的权重，通过计算被触发传感器的权重和平均数判断小车偏移的程度
+
+	for(int8_t i=0;i&lt;8;i++)
+	{
+		if(((n&gt;&gt;(7-i))&amp;0x01) == 1)
+		{
+			WeightInt += Weight[i];//累加被触发传感器对应的权重值
+			Sum++;//记录触发传感器的数量
+		}
+	}
+	if(Sum)
+	{
+		Tracking.ErrorCurr = (float)WeightInt/Sum;//权重平均值赋给本次误差
+	}else {
+		Tracking.ErrorCurr = Tracking.ErrorPre;//丢线按上一次的偏移方向继续行驶
+	}
+}
+
+void Dynamic_BaseSpeed_Adjustment()//动态基准速度调整
+{
+	if(fabs(Tracking.ErrorCurr)&gt;=20)
+	{
+		BaseSpeed = 0;
+	}else if(fabs(Tracking.ErrorCurr)&gt;4)
+	{
+		BaseSpeed = 10;//0
+	}else {
+		BaseSpeed = 40;
+	}
+}
+
+void Car_Stop()//刹车
+{
+	__HAL_TIM_SET_COMPARE(&amp;htim2, TIM_CHANNEL_3, 2880);//关闭电机
+	__HAL_TIM_SET_COMPARE(&amp;htim2, TIM_CHANNEL_4, 2880);
+}
+
+void TracingPID()//pid循迹控制
+{
+    	WeightSum_Tracking(Sensor_GPIO());
+
+		PID_Calculate(&amp;Tracking);//传入结构体变量地址
+
+		Dynamic_BaseSpeed_Adjustment();
+
+		//pid输出作为占空比驱动电机
+		/*小车位于线中间pid输出0，两轮均按照基准速度BaseSpeed转，小车直线行驶，小车偏左时，
+		 * 误差为负值pid计算输出值为负值，左轮获得的占空比为基准速度加pid输出值，右轮获得占
+		 * 空比为基准速度减去pid输出值，此时小车右转直至误差消失，小车偏右，误差为正值，pid
+		 * 计算结果为正数，此时左轮获得基准速度减去pid输出的占空比，右轮获得基准速度加pid输
+		 * 出的占空比，小车左转，直至回到中线位置，误差消失，pid输出0 */
+		Servo_SetDirection(Tracking.ErrorCurr);
+		ServoMotor_SetSpeed(right,BaseSpeed - Tracking.Out);
+		ServoMotor_SetSpeed(left, BaseSpeed + Tracking.Out);
+}</code></pre></div>
+
+          <div class="np-end">
+            <span id="post-footer">由 Notion HTML 导入 · 2026.12.19</span>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="../assets/site-chrome.js"></script>
+    <script src="../assets/cover-art.js" defer></script>
+    <script src="../assets/site-data.js" defer></script>
+    <script src="../assets/site-avatar.js" defer></script>
+    <script src="../assets/main.js" defer></script>
+  </body>
+</html>

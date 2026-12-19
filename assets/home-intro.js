@@ -6,8 +6,8 @@
   if ((!ledeEl && !roleEl) || !window.YihanData || !window.YihanData.get) return;
 
   var DEFAULT_INTRO =
-    "我是 Yihan，一名喜欢把硬件和代码放在一起折腾的嵌入式开发者。这里记录我做过的项目、实现思路，以及那些还在继续琢磨的问题。";
-  var DEFAULT_ROLE = "嵌入式开发者";
+    "我是 yihan，我喜欢有趣的电子DIY，相比理论，我更喜欢动手将想法变成现实。";
+  var DEFAULT_ROLE = "嵌入式爱好者";
 
   function apply(record) {
     document.documentElement.classList.remove("home-text-pending");

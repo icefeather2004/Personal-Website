@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>解决复杂控制逻辑的一种方法：状态机 · Yihan</title>
+    <meta name="description" content="状态机是一种记录系统当前状态，并用转换规则规定系统在各种输入下如何变化的模型。" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <script src="../assets/theme-init.js"></script>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header
+      class="site-header"
+      data-site-header
+      data-home="../index.html"
+      data-back="../index.html#posts"
+      data-back-label="返回帖子列表"
+      data-crumb="解决复杂控制逻辑的一种方法：状态机"
+    ></header>
+    <script src="../assets/site-chrome.js"></script>
+
+    <main id="main" class="np-page uploaded-page">
+      <div class="np-container">
+        <div class="np-cover uploaded-cover has-cover" id="post-cover">
+          <img class="uploaded-cover-img" id="post-cover-img" src="../assets/covers/state-machine.html.webp" alt="" decoding="async" />
+          <div class="uploaded-cover-art" aria-hidden="true">
+            <svg viewBox="0 0 1120 260" fill="none" preserveAspectRatio="xMidYMid slice">
+              <rect width="1120" height="260" fill="#0a0a0c" />
+              <rect x="520" y="88" width="80" height="104" rx="10" stroke="#ffffff" stroke-width="2.5" />
+              <path d="M538 116h44M538 138h44M538 160h28" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <article class="np-doc" id="post-doc">
+          <div class="np-head">
+            <h1 class="np-title" id="post-title">解决复杂控制逻辑的一种方法：状态机</h1>
+            <p class="np-lede" id="post-summary">状态机是一种记录系统当前状态，并用转换规则规定系统在各种输入下如何变化的模型。</p>
+          </div>
+
+          <dl class="np-props">
+            <div class="np-prop">
+              <dt><span>来源</span></dt>
+              <dd class="np-prop-val">Notion HTML</dd>
+            </div>
+            <div class="np-prop">
+              <dt><span>发布时间</span></dt>
+              <dd class="np-prop-val" id="post-date">2026.12.19</dd>
+            </div>
+            <div class="np-prop">
+              <dt><span>文件</span></dt>
+              <dd class="np-prop-val" id="post-file">解决复杂控制逻辑的一种方法：状态机.html</dd>
+            </div>
+          </dl>
+
+          <hr class="np-rule" />
+
+          <div class="np-content uploaded-content" id="post-content"><h2>状态机是什么：</h2><p>状态机是一种记录系统当前状态，并用转换规则规定系统在各种输入下如何变化的模型。</p><p>听起来还是很抽象，简单来说就是：<strong>同一个系统存在不同的状态；面对同一个事件时，系统当前所处的状态不同，得到的结果也会不同</strong>，所以改变状态会直接影响事件的结果。</p><p>举个简单的例子：我们家里常见的电灯开关就是一个最简单的状态机。灯只有开和关两种状态。当你按动开关时：</p><p>如果灯当前是<strong>关</strong>的状态，按下去灯就会<strong>亮</strong>，状态切换为：开。</p><p>如果灯当前是<strong>开</strong>的状态，按下去灯就会<strong>灭</strong>，状态切换为：关。</p><p>整个过程的核心就是：<strong>当前状态（开关的状态） + 触发事件（按下开关改变系统状态） </strong>→ <strong>新的状态（开关改变了原有的状态，对应控制的灯也改变了原有的状态）</strong>。理解了这个逻辑，就掌握了状态机最基本的思想。</p><h3>利用这个思想，我们可以编写一个简单的状态机程序：</h3><pre><code>/*这是一个简单的示例程序，通过按下按键改变State状态，状态机通过判断State变量的值
+ *来控制LED的亮灭，按下一次按键时State == 1时灯亮，再按下一次state == 0时灯灭*/
+ 
+uint8_t State = 0;//设定一个全局变量，用于存储系统的状态
+uint8_t State_Lock = 0;//单次执行标志位，防止程序重复执行
+
+//对按键对应IO口进行宏定义
+#define KEY HAL_GPIO_ReadPin(KEY1_GPIO_Port,KEY1_Pin)
+
+//对LED对应IO口进行宏定义
+#define LED(x)  x? HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_RESET):\
+                   HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_SET)
+//宏定义
+#define ON 1
+#define OFF 0
+
+/*这是一个非阻塞式按键检测函数，每按下一次会改变一次State的状态*/
+void Key_Scan()//按键检测
+{
+	static uint8_t Key_Cnt = 0;//20ms计数值
+	static uint8_t Single_Press = 0;//单次执行控制标志位
+	
+	if(KEY == 0)//按键电平拉低，按键按下
+	{
+		Key_Cnt++;//计时器
+		if(Key_Cnt % 20 == 0)//20ms消抖计时
+		{
+			Key_Cnt = 0;//清零
+			if(KEY == 0 &amp;&amp; Single_Press == 0)//确定按键被按下
+			{
+			  Single_Press = 1;//标志位激活
+				State = !State;//状态切换
+				State_Lock = !State;//激活状态锁
+			}
+		}
+	}
+	else//按键上拉，代表松开按键
+	{
+		Single_Press = 0;//标志位置位
+		Key_Cnt = 0;//清零计数值
+	}
+}
+
+
+void State_Machine()//状态机
+{
+	switch(State)//判断State处于哪一种状态
+	{
+		case 1://状态1：点亮LED
+		if(State_Lock == 0)//
+		{
+			LED(ON);//执行一次点亮LED
+			State_Lock = 1;//锁止本状态，解锁对立状态
+		}
+		break;
+		
+		case 0://状态2：熄灭LED
+		if(State_Lock == 1)
+		{
+			LED(OFF);//执行一次关闭LED
+			State_Lock = 0;//锁止本状态，解锁对立状态
+		}
+			
+		break;
+		
+		default:
+		break;
+	}
+}
+
+void HAL_SYSTICK_Callback(void)//定时器回调函数1ms调用一次
+{
+  Key_Scan();//按键检测
+	State_Machine();//状态机
+}</code></pre><p>通过这个简单的程序，不难看出状态机的工作流程，状态机充当了开关的角色，而State变量则是开关的两种状态，因为变量只有1和0两种状态。</p><p>通过Key_Scan()按键检测函数，可以对按键的状态进行判断，按下一次按键，按键检测程序就会改变一次State变量，对其进行取反，这样每按一次按键，状态就会切换一次。</p><p>初始状态State 值为0，状态机检测到0，执行一次关闭LED的动作，按下一次按键，State取反得1，此时状态机检测到State == 1，执行一次开启LED的动作，再次按下按键，State再次被取反得0，状态机检测1到0关闭LED…以此类推，按下一次按键，通过状态机的控制改变一次LED灯的状态。</p><p>状态机函数和按键检测函数需要不断地被调用，实时检查状态的更新，因此先将其放入一个1ms的定时器，每隔1ms就会执行一次程序。</p><h3>列举一个稍微复杂一点的例子：</h3><p>如果我希望一颗LED以200ms间隔闪烁5次，停500ms，再闪烁5次，停500ms...循环往复，通过状态机思想，可以把这个要求分成两种状态：LED以200ms间隔闪烁、闪烁结束以后LED停500ms，LED在这两种状态之间切换。</p><pre><code>//State标志位初始置设定为2
+
+volatile uint8_t State;
+
+void LED_OFF()//LED熄灭500ms
+{
+	static uint16_t i;
+	LED3(0);//熄灭led
+	i++;
+	if(i&gt;500)
+	{
+		i = 0;
+		State = 2;//切换到下一状态
+	}
+
+}
+
+void LED_Toggle5()
+{
+	static uint8_t n;
+	static uint8_t i;
+	static uint8_t Flag = 0;
+
+	n++;
+	if(n&gt;200)
+	{
+		n = 0;
+		Flag = !Flag;
+		LED3(Flag);
+		i++;
+		if(i&gt;5)//LED闪烁次数到达5次
+		{
+			i = 0;//置0
+			State = 1;
+		}
+	}
+}
+
+void LED_2StateMac()//状态机切换闪烁模式,主要通过led当前状态判断，是处于闪烁状态还是处于停止闪烁状态
+{
+	switch(State)
+	{
+		case 1:
+		LED_OFF();
+		break;
+		case 2:
+		LED_Toggle5();
+		break;
+		default:
+		break;
+	}
+}
+
+void HAL_SYSTICK_Callback(void)//定时器回调函数1ms调用一次
+{
+  LED_2StateMac();//状态机
+}</code></pre><p>不难看出，核心的控制逻辑均有独立的函数完成，状态机的作用就是充当两种状态交接的“桥梁”。</p></div>
+
+          <div class="np-end">
+            <span id="post-footer">由 Notion HTML 导入 · 2026.12.19</span>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="../assets/site-chrome.js"></script>
+    <script src="../assets/cover-art.js" defer></script>
+    <script src="../assets/site-data.js" defer></script>
+    <script src="../assets/site-avatar.js" defer></script>
+    <script src="../assets/main.js" defer></script>
+  </body>
+</html>

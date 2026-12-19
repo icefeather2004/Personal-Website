@@ -118,13 +118,43 @@
   }
 
   function renderPosts() {
+    var baked = Array.prototype.slice.call(
+      grid.querySelectorAll(".post-card[data-baked-id]")
+    );
+    var bakedIds = {};
+    baked.forEach(function (card) {
+      var id = card.getAttribute("data-baked-id");
+      if (id) bakedIds[id] = 1;
+      if (window.YihanSquircle) {
+        window.YihanSquircle.observe(
+          card.querySelector(".post-card-cover"),
+          postCoverRadius
+        );
+      }
+    });
+
+    function clearDynamic() {
+      Array.prototype.forEach.call(
+        grid.querySelectorAll(
+          ".post-card:not([data-baked-id]), .posts-empty"
+        ),
+        function (node) {
+          node.remove();
+        }
+      );
+    }
+
     return window.YihanPosts.getIndex()
       .then(function (index) {
-        var list = index.slice().sort(function (a, b) {
-          return (b.createdAt || 0) - (a.createdAt || 0);
-        });
-        grid.textContent = "";
-        if (!list.length) {
+        var list = index
+          .filter(function (meta) {
+            return !bakedIds[meta.id];
+          })
+          .sort(function (a, b) {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+        clearDynamic();
+        if (!baked.length && !list.length) {
           grid.innerHTML = EMPTY_HTML;
           return list;
         }
@@ -141,7 +171,8 @@
         return list;
       })
       .catch(function () {
-        grid.innerHTML = EMPTY_HTML;
+        clearDynamic();
+        if (!baked.length) grid.innerHTML = EMPTY_HTML;
         return [];
       });
   }

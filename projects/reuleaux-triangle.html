@@ -76,7 +76,7 @@
           </div>
         </div>
 
-        <div class="np-cover" id="np-cover">
+        <div class="np-cover has-cover" id="np-cover">
           <svg class="np-cover-art" viewBox="0 0 1120 260" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
               <pattern id="np-cover-grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -114,7 +114,7 @@
             </g>
             <circle cx="560" cy="130" r="2.5" fill="rgba(255,255,255,0.8)" />
           </svg>
-          <img class="np-cover-img" id="np-cover-img" alt="" decoding="async" draggable="false" />
+          <img class="np-cover-img" id="np-cover-img" src="../assets/cover-reuleaux-triangle.webp" data-default-src="../assets/cover-reuleaux-triangle.webp" alt="" decoding="async" draggable="false" />
           <div class="np-cover-meta" aria-hidden="true">
             <span>Fig. 01</span>
             <span>Self-balancing / 10 ms loop</span>
@@ -141,12 +141,12 @@
               class="np-title np-editable"
               id="np-title"
               data-placeholder="无标题"
-            >Reuleaux Triangle</h1>
+            >自平衡莱洛三角形</h1>
             <p
               class="np-lede np-editable"
               id="np-lede"
               data-placeholder="写一句简介…"
-            >一台会自己站起来的莱洛三角形。用一块 STM32、一个惯性传感器和一只动量轮，把“平衡”拆成可实现的 10 毫秒。</p>
+            >一个会自己保持平衡的莱洛三角形。用一块 STM32、一个惯性传感器和一只动量轮，通过Kalman互补滤波和串级PID将“保持平衡”解耦成可调节的参数。</p>
           </div>
 
           <dl class="np-props">
@@ -180,7 +180,7 @@
                 </svg>
                 <span class="np-prop-key np-editable" data-prop-label="platform" data-placeholder="字段名">平台</span>
               </dt>
-              <dd class="np-prop-val np-editable" data-prop="platform" data-placeholder="添加平台…">STM32G431</dd>
+              <dd class="np-prop-val np-editable" data-prop="platform" data-placeholder="添加平台…">STM32G431、HAL库、CubeIDE、VOFA+</dd>
             </div>
 
             <div class="np-prop">
@@ -191,7 +191,7 @@
                 </svg>
                 <span class="np-prop-key np-editable" data-prop-label="status" data-placeholder="字段名">状态</span>
               </dt>
-              <dd class="np-prop-val np-editable" data-prop="status" data-placeholder="添加状态…">持续迭代</dd>
+              <dd class="np-prop-val np-editable" data-prop="status" data-placeholder="添加状态…">可以实现基本的站立并保持平衡</dd>
             </div>
 
             <div class="np-prop">
@@ -208,14 +208,13 @@
                   <li>MPU6050</li>
                   <li>卡尔曼滤波</li>
                   <li>串级 PID</li>
-                  <li>无刷电机</li>
                 </ul>
                 <div
                   class="np-tag-editor np-editable"
                   id="np-stack-editor"
                   data-prop="stack"
                   data-placeholder="用逗号分隔标签"
-                >STM32G431, MPU6050, 卡尔曼滤波, 串级 PID, 无刷电机</div>
+                >STM32G431, MPU6050, 卡尔曼滤波, 串级 PID</div>
               </dd>
             </div>
 
@@ -245,11 +244,7 @@
           >
             <h2>项目简介</h2>
             <p>
-              Reuleaux Triangle 是一台自平衡装置：机身是一个竖直放置的莱洛三角形，内部装有无刷电机驱动的动量轮。当机身开始倾斜时，动量轮加速旋转，用反作用力矩把机身推回平衡位置。
-            </p>
-            <p>
-              整个控制回路跑在 STM32G431 上，周期 10 ms。从读取姿态到输出 PWM，中间只有一次滤波和两级 PID 计算。
-            </p>
+              这是一台自平衡装置：机身是一个竖直放置的莱洛三角形，内部装有无刷电机驱动的动量轮和陀螺仪。当机身开始倾斜时，陀螺仪测量偏离中心的角度，经过PID计算控制动量轮正反向加速旋转，用反作用力矩把机身推回平衡位置。</p>
 
             <h2>它是怎么工作的</h2>
             <ol>
@@ -320,10 +315,11 @@
             <p>
               目前的重点是让直立更稳定，尤其是在外力扰动之后。接下来想尝试起跳和自恢复，并把参数整定的过程整理成更完整的记录。这个页面会随着项目进展持续更新。
             </p>
+          
           </div>
 
           <div class="np-end">
-            <span>写于 2026 · <span data-updated>最后更新于 2026.12</span></span>
+            <span>写于 2026 · <span data-updated>最后更新于 2026.12.18</span></span>
           </div>
         </article>
     <script src="../assets/page-text.js"></script>

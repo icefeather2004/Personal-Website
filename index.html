@@ -26,9 +26,9 @@
           </a>
 
           <h1 class="home-name">Yihan</h1>
-          <p class="home-role">嵌入式开发者</p>
+          <p class="home-role">嵌入式爱好者</p>
           <p class="home-intro" id="home-lede">
-            我是 Yihan，一名喜欢把硬件和代码放在一起折腾的嵌入式开发者。这里记录我做过的项目、实现思路，以及那些还在继续琢磨的问题。
+            我是 yihan，我喜欢有趣的电子DIY，相比理论，我更喜欢动手将想法变成现实。
           </p>
           <script src="assets/home-text.js"></script>
 
@@ -109,12 +109,12 @@
               <ol class="work-index-list">
                 <li>
                   <a class="is-active" href="#project-reuleaux" aria-current="true">
-                    <span class="work-index-name">Reuleaux Triangle</span>
+                    <span class="work-index-name">自平衡莱洛三角形</span>
                   </a>
                 </li>
                 <li>
                   <a href="#project-car3">
-                    <span class="work-index-name">寻迹小车</span>
+                    <span class="work-index-name">2024年电赛H题</span>
                   </a>
                 </li>
               </ol>
@@ -140,7 +140,7 @@
                 aria-label="作品图片"
               >
               <a
-                class="project-tile"
+                class="project-tile has-cover"
                 id="project-reuleaux"
                 href="projects/reuleaux-triangle.html"
                 data-project="reuleaux-triangle"
@@ -184,12 +184,12 @@
                   </svg>
                 </div>
 
-                <img class="project-tile-img" id="project-cover" alt="" decoding="async" hidden />
+                <img class="project-tile-img" id="project-cover" src="assets/cover-reuleaux-triangle.webp" data-default-src="assets/cover-reuleaux-triangle.webp" alt="" decoding="async" />
 
                 <div class="project-tile-overlay">
-                  <h3 id="project-reuleaux-title">Reuleaux Triangle</h3>
+                  <h3 id="project-reuleaux-title">自平衡莱洛三角形</h3>
                   <p class="project-tile-desc">
-                    一台以莱洛三角形为机身的自平衡机器人。STM32G431 每 10 ms 读取一次姿态，经卡尔曼滤波解算出倾角，再由串级 PID 驱动动量轮，让它在扰动中保持直立。
+                    一个会自己保持平衡的莱洛三角形。用一块 STM32、一个惯性传感器和一只动量轮，通过Kalman互补滤波和串级PID将“保持平衡”解耦成可调节的参数。
                   </p>
                   <span class="project-tile-cta">查看项目 <span class="arrow" aria-hidden="true">→</span></span>
                 </div>
@@ -249,9 +249,9 @@
                 <img class="project-tile-img" id="project-cover-car3" alt="" decoding="async" hidden />
 
                 <div class="project-tile-overlay">
-                  <h3 id="project-car3-title">寻迹小车</h3>
+                  <h3 id="project-car3-title">2024年电赛H题</h3>
                   <p class="project-tile-desc">
-                    基于 STM32F407 的寻迹小车：8 路循迹加权求偏差，PID 输出做左右轮差速，MPU6050 负责直线段的航向闭环。
+                    一台基于 STM32F407 的寻迹小车：8 路灰度传感器负责找线，PID 输出驱动左右轮差速，MPU6050 的 Yaw 负责直线段的航向保持。
                   </p>
                   <span class="project-tile-cta">查看项目 <span class="arrow" aria-hidden="true">→</span></span>
                 </div>
@@ -307,10 +307,42 @@
             </button>
           </div>
           <div class="posts-grid reveal" id="posts-list">
-            <div class="posts-empty">
-              <p class="posts-empty-title">还没有帖子</p>
-              <p class="posts-empty-note">之后会在这里放一些学习笔记、项目复盘和心得体会。</p>
-            </div>
+            <article class="post-card" data-baked-id="pmxuf60im-yr7fw">
+              <a class="post-card-link" href="posts/car-line-following-pid.html">
+                <div class="post-card-cover">
+                  <img alt="" loading="lazy" decoding="async" src="assets/covers/car-line-following-pid.html.webp" />
+                </div>
+                <h3 class="post-card-title">用质心算法和PID解决智能车的循迹问题</h3>
+                <p class="post-card-desc">寻迹小车，本质上由三部分组成：传感器（负责检测），主控（负责处理控制逻辑）、执行器（电机驱动的车轮）。</p>
+              </a>
+            </article>
+            <article class="post-card" data-baked-id="pmxu887r1-nvb0q">
+              <a class="post-card-link" href="posts/state-machine.html">
+                <div class="post-card-cover">
+                  <img alt="" loading="lazy" decoding="async" src="assets/covers/state-machine.html.webp" />
+                </div>
+                <h3 class="post-card-title">解决复杂控制逻辑的一种方法：状态机</h3>
+                <p class="post-card-desc">状态机是一种记录系统当前状态，并用转换规则规定系统在各种输入下如何变化的模型。</p>
+              </a>
+            </article>
+            <article class="post-card" data-baked-id="pmxttm16p-27wgk">
+              <a class="post-card-link" href="posts/three-led-timer.html">
+                <div class="post-card-cover">
+                  <img alt="" loading="lazy" decoding="async" src="assets/covers/three-led-timer.html.webp" />
+                </div>
+                <h3 class="post-card-title">三颗LED需要不同闪烁频率怎么办？用定时器</h3>
+                <p class="post-card-desc">实现功能：点亮三个 LED，分别以 200 ms、300 ms、500 ms 为间隔翻转电平，实现闪烁。</p>
+              </a>
+            </article>
+            <article class="post-card" data-baked-id="pmxtsmkk3-royhn">
+              <a class="post-card-link" href="posts/flowing-led-state-machine.html">
+                <div class="post-card-cover">
+                  <img alt="" loading="lazy" decoding="async" src="assets/covers/flowing-led-state-machine.html.webp" />
+                </div>
+                <h3 class="post-card-title">通过状态机和定时器控制流水灯</h3>
+                <p class="post-card-desc">这是一次基于STM32单片机程序的练习，包含了我对所学内容的一些个人见解。</p>
+              </a>
+            </article>
           </div>
         </div>
       </section>

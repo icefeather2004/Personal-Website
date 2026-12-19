@@ -64,7 +64,13 @@
       return;
     }
 
-    if (!record || typeof record.dataUrl !== "string" || !record.dataUrl) {
+    var defaultSrc = img.getAttribute("data-default-src") || "";
+    var coverUrl =
+      record && typeof record.dataUrl === "string" && record.dataUrl
+        ? record.dataUrl
+        : defaultSrc;
+
+    if (!coverUrl) {
       clearTile(tile);
       settle();
       return;
@@ -76,10 +82,10 @@
     };
     img.onload = settle;
     img.decoding = "async";
-    img.src = record.dataUrl;
+    img.src = coverUrl;
     img.hidden = false;
     tile.classList.add("has-cover");
-    setHint(tile, record.dataUrl);
+    setHint(tile, coverUrl);
     if (window.YihanCoverArt) {
       window.YihanCoverArt.detach(tile, ".project-tile-art");
     }
