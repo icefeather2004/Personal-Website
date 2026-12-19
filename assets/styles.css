@@ -2700,3 +2700,18 @@ html.page-text-pending .np-doc,
 html.detail-text-pending .np-doc {
   visibility: hidden;
 }
+
+/* ---------- Owner gate (hide edit/upload UI for visitors) ---------- */
+
+html.owner-locked .np-edit-btn,
+html.owner-locked .np-image-btn,
+html.owner-locked .np-cover-actions,
+html.owner-locked .np-avatar-edit,
+html.owner-locked .np-hint,
+html.owner-locked .np-toolbar,
+html.owner-locked .np-modal,
+html.owner-locked .work-upload,
+html.owner-locked .uploaded-delete,
+html.owner-locked .uploaded-end-actions {
+  display: none !important;
+}

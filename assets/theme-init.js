@@ -3,6 +3,29 @@
 
   var root = document.documentElement;
   root.classList.add("js");
+
+  // Owner gate: editing / upload / delete UI is for the site owner only.
+  // Local files (file://) and localhost keep it; the deployed site hides it
+  // unless this browser is unlocked with ?owner=1 (saved in localStorage;
+  // ?owner=0 locks again). UI-only gate, not an auth mechanism.
+  try {
+    var local =
+      location.protocol === "file:" ||
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1";
+    var ownerQuery = new URLSearchParams(location.search);
+    if (ownerQuery.get("owner") === "1") {
+      localStorage.setItem("yihan:owner", "1");
+    } else if (ownerQuery.get("owner") === "0") {
+      localStorage.removeItem("yihan:owner");
+    }
+    if (!(local || localStorage.getItem("yihan:owner") === "1")) {
+      root.classList.add("owner-locked");
+    }
+  } catch (e) {
+    root.classList.add("owner-locked");
+  }
+
   try {
     var t = localStorage.getItem("theme");
     if (t === "light" || t === "dark") {
