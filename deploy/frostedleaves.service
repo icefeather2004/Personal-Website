@@ -1,0 +1,40 @@
+# /etc/systemd/system/frostedleaves.service
+# Node 22 API for frostedleaves.com, listens on 127.0.0.1:8788 only.
+# Memory ceiling keeps the service safe on the 1 GB server (see redesign plan).
+
+[Unit]
+Description=frostedleaves.com site API (Fastify + SQLite)
+After=network.target
+
+[Service]
+Type=simple
+User=frostedleaves
+Group=frostedleaves
+WorkingDirectory=/var/www/website/server
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=8788
+Environment=DATA_DIR=/var/lib/frostedleaves
+Environment=NODE_OPTIONS=--max-old-space-size=192
+ExecStart=/usr/bin/node src/index.js
+Restart=on-failure
+RestartSec=2
+
+# resource limits (server has ~500 MiB available RAM)
+MemoryHigh=256M
+MemoryMax=384M
+
+# hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/frostedleaves
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

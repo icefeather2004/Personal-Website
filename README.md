@@ -6,9 +6,9 @@ Yihan 的个人作品集网站，线上地址 <https://frostedleaves.com>。
 
 ```
 public/   当前静态站（index.html、about.html、posts/、projects/、assets/）
-server/   Node 22 + Fastify 后端（计划中：/api/content、/api/events 等）
+server/   Node 22 + Fastify 后端（已有 /api/health、/api/content、/api/events 骨架；登录/上传/管理接口待做）
 tools/    迁移脚本、设密码脚本等工具（计划中）
-deploy/   Nginx / systemd / 备份脚本等部署资料（计划中）
+deploy/   Nginx / systemd / 备份脚本 / 上线切换说明
 ```
 
 ## 本地查看
