@@ -1,0 +1,320 @@
+:root {
+  --bg: #f6f8fb;
+  --text: #0f172a;
+  --muted: #64748b;
+  --green: #10b981;
+  --blue: #2563eb;
+  --orange: #ea580c;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+}
+
+.app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  padding: 20px 16px 24px;
+}
+
+/* 顶部极简标题 */
+.title {
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #1e293b;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+/* 误差醒目显示区 */
+.readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 10;
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+
+.readout-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.readout-value {
+  font-size: clamp(56px, 8vw, 84px);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--green);
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.readout-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #047857;
+  font-size: clamp(13px, 1.5vw, 15px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+/* 正中央主舞台 */
+.stage-wrap {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 280px;
+  max-width: 1120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.stage-wrap:active {
+  cursor: grabbing;
+}
+
+.stage-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* 缓慢向下滚动的轨道浅灰虚线 */
+@keyframes roadScroll {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -72; }
+}
+
+.lane-dash {
+  animation: roadScroll 1.6s linear infinite;
+}
+
+.lane-dash.paused {
+  animation-play-state: paused;
+}
+
+/* 传感器圆灯平滑过渡 */
+.sensor-circle {
+  transition: fill 0.15s ease, stroke 0.15s ease, filter 0.15s ease;
+}
+
+.sensor-bit-text {
+  transition: fill 0.15s ease;
+}
+
+.sensor-weight {
+  transition: fill 0.15s ease, font-size 0.15s ease, font-weight 0.15s ease;
+}
+
+/* 极简水平刻度标尺 */
+.ruler {
+  width: min(560px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 10;
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+
+.ruler-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #93c5fd 0%, #bfdbfe 35%, #a7f3d0 50%, #fed7aa 65%, #fdba74 100%);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.ruler-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--green);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+  transition: background-color 0.15s ease;
+  pointer-events: none;
+}
+
+.ruler-ticks {
+  position: relative;
+  width: 100%;
+  height: 18px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.ruler-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.ruler-tick[data-err="-15"] { left: 6%; }
+.ruler-tick[data-err="-4"] { left: 20%; }
+.ruler-tick[data-err="-2"] { left: 34%; }
+.ruler-tick[data-err="0"] { left: 50%; }
+.ruler-tick[data-err="2"] { left: 66%; }
+.ruler-tick[data-err="4"] { left: 80%; }
+.ruler-tick[data-err="15"] { left: 94%; }
+
+.ruler-tick.active {
+  color: #0f172a;
+  font-weight: 800;
+  transform: translateX(-50%) scale(1.15);
+}
+
+/* 底部单一悬浮胶囊控制栏 */
+.controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  z-index: 10;
+  flex-shrink: 0;
+  max-width: 96vw;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: #1e293b;
+  border-color: #1e293b;
+}
+
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: clamp(110px, 22vw, 220px);
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  outline: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0f172a;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0f172a;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  cursor: pointer;
+}
+
+.hint {
+  font-size: 12px;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .hint {
+    display: none;
+  }
+  .controls {
+    gap: 8px;
+    padding: 7px 12px;
+  }
+  .btn {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+}

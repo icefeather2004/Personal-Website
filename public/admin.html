@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>站点管理 · Yihan</title>
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <script src="assets/theme-init.js"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <link rel="stylesheet" href="assets/admin.css" />
+  </head>
+  <body class="page-admin">
+    <div class="admin-boot" id="admin-boot">正在连接管理后台…</div>
+
+    <!-- Password-only login screen -->
+    <main class="admin-login-screen" id="admin-login-screen" hidden>
+      <div class="admin-login-card">
+        <div class="admin-login-head">
+          <span class="admin-login-badge">Admin Studio</span>
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="切换深色模式"
+            title="切换深色模式"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5 8.5 8.5 0 1 0 20.5 14.1Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+        </div>
+
+        <h1 class="admin-login-title">管理员验证</h1>
+        <p class="admin-login-sub">请输入站点管理密码，修改保存后展示页将实时同步。</p>
+
+        <form class="admin-login-form" id="admin-login-form">
+          <label class="admin-field">
+            <span class="admin-label">管理密码</span>
+            <input
+              class="admin-input"
+              id="admin-password-input"
+              type="password"
+              autocomplete="current-password"
+              placeholder="输入密码…"
+              required
+            />
+          </label>
+          <div class="admin-login-error" id="admin-login-error" role="alert" hidden></div>
+          <button class="admin-login-btn" id="admin-login-submit" type="submit">进入工作台</button>
+        </form>
+
+        <div class="admin-login-foot">
+          <a href="index.html">← 返回展示主页</a>
+        </div>
+      </div>
+    </main>
+
+    <!-- Authenticated Studio -->
+    <div class="admin-app" id="admin-app" hidden>
+      <header class="admin-topbar">
+        <div class="admin-topbar-inner">
+          <div class="admin-brand-group">
+            <span class="admin-brand">
+              <span class="admin-brand-dot" aria-hidden="true"></span>
+              <span>Yihan 管理台</span>
+            </span>
+
+            <div class="admin-tabs" role="tablist" aria-label="管理分区">
+              <button
+                class="admin-tab is-active"
+                id="tab-btn-works"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-tab="works"
+              >
+                作品管理
+              </button>
+              <button
+                class="admin-tab"
+                id="tab-btn-profile"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-tab="profile"
+              >
+                站点资料
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-top-actions">
+            <span class="admin-sync-pill" id="admin-sync-pill">已就绪</span>
+            <a class="admin-btn" href="index.html" target="_blank" rel="noopener">查看展示页 ↗</a>
+            <button class="admin-btn" id="admin-export-btn" type="button">导出 JSON</button>
+            <button
+              class="theme-toggle"
+              type="button"
+              data-theme-toggle
+              aria-label="切换深色模式"
+              title="切换深色模式"
+            >
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5 8.5 8.5 0 1 0 20.5 14.1Z" />
+              </svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+            </button>
+            <button class="admin-btn" id="admin-logout-btn" type="button">退出</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-main">
+        <div class="admin-banner" id="admin-conflict-banner" role="alert" hidden>
+          <span id="admin-conflict-msg">内容已在其他标签页更新，为避免覆盖旧版本，请重新载入最新数据。</span>
+          <div class="admin-banner-actions">
+            <button class="admin-btn admin-btn-primary" id="admin-conflict-reload" type="button">重新加载最新内容</button>
+            <button class="admin-btn" id="admin-conflict-dismiss" type="button">关闭提示</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: Works Management -->
+        <section class="admin-panel" id="panel-works" role="tabpanel" aria-labelledby="tab-btn-works">
+          <div class="admin-works-shell">
+            <aside class="admin-works-sidebar">
+              <div class="admin-sidebar-head">
+                <h2 class="admin-sidebar-title">作品列表</h2>
+                <button class="admin-btn admin-btn-primary" id="work-new-btn" type="button">+ 新建作品</button>
+              </div>
+              <ul class="admin-work-list" id="admin-work-list"></ul>
+            </aside>
+
+            <form class="admin-work-editor" id="work-form">
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <div>
+                    <h2 class="admin-card-title" id="work-editor-heading">编辑作品</h2>
+                    <p class="admin-card-note" id="work-editor-meta">保存后立即发布到展示主页</p>
+                  </div>
+                  <div class="admin-card-actions">
+                    <a class="admin-btn" id="work-preview-link" href="index.html" target="_blank" rel="noopener">打开阅读页 ↗</a>
+                    <button class="admin-btn admin-btn-danger" id="work-delete-btn" type="button">删除作品</button>
+                    <button class="admin-btn admin-btn-primary" id="work-save-btn" type="submit">保存并发布</button>
+                  </div>
+                </div>
+
+                <div class="admin-grid-3">
+                  <label class="admin-field">
+                    <span class="admin-label">作品标题 *</span>
+                    <input class="admin-input" id="work-title" type="text" maxlength="160" required placeholder="例如：自平衡莱洛三角形" />
+                  </label>
+                  <label class="admin-field">
+                    <span class="admin-label">URL 标识 (slug) *</span>
+                    <input class="admin-input is-mono" id="work-slug" type="text" maxlength="80" required placeholder="reuleaux-triangle" />
+                  </label>
+                  <label class="admin-field">
+                    <span class="admin-label">排序权重（越小越靠前）</span>
+                    <input class="admin-input is-mono" id="work-sort" type="number" min="-1000" max="10000" step="1" placeholder="0" />
+                  </label>
+                </div>
+
+                <div class="admin-grid-2">
+                  <label class="admin-field">
+                    <span class="admin-label">年份</span>
+                    <input class="admin-input" id="work-year" type="text" maxlength="40" placeholder="2026" />
+                  </label>
+                  <label class="admin-field">
+                    <span class="admin-label">分类标签</span>
+                    <input class="admin-input" id="work-category" type="text" maxlength="80" placeholder="嵌入式 / 控制算法" />
+                  </label>
+                </div>
+
+                <label class="admin-field">
+                  <span class="admin-label">一句话简介（展示在首页卡片与阅读器顶部）</span>
+                  <textarea class="admin-textarea" id="work-lede" rows="3" maxlength="600" placeholder="概括这个作品解决了什么问题、核心实现思路是什么…"></textarea>
+                </label>
+
+                <div class="admin-field">
+                  <span class="admin-label">作品封面图（自动转为无元数据 WebP，≤ 5 MB）</span>
+                  <div class="admin-media-row">
+                    <div class="admin-media-preview">
+                      <img id="work-cover-preview" alt="封面预览" hidden />
+                      <span class="admin-media-empty" id="work-cover-empty">无封面</span>
+                    </div>
+                    <div class="admin-media-controls">
+                      <div class="admin-media-btns">
+                        <button class="admin-btn" id="work-cover-upload-btn" type="button">上传封面图片</button>
+                        <button class="admin-btn" id="work-cover-clear-btn" type="button">移除封面</button>
+                        <input id="work-cover-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                      </div>
+                      <span class="admin-media-hint" id="work-cover-status">建议比例 3:2 或 4:3，上传完成后再点保存。</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <div>
+                    <h3 class="admin-card-title">项目属性与外链</h3>
+                    <p class="admin-card-note">留空的字段不会在阅读器中占位渲染</p>
+                  </div>
+                </div>
+
+                <div class="admin-grid-2">
+                  <label class="admin-field">
+                    <span class="admin-label">时间 / 周期</span>
+                    <input class="admin-input" id="work-prop-time" type="text" maxlength="120" placeholder="2026.03" />
+                  </label>
+                  <label class="admin-field">
+                    <span class="admin-label">角色 / 分工</span>
+                    <input class="admin-input" id="work-prop-role" type="text" maxlength="120" placeholder="独立设计（硬件 + 固件）" />
+                  </label>
+                </div>
+
+                <div class="admin-grid-2">
+                  <label class="admin-field">
+                    <span class="admin-label">硬件 / 主控平台</span>
+                    <input class="admin-input" id="work-prop-platform" type="text" maxlength="200" placeholder="STM32G431 · MPU6050 · 无刷动量轮" />
+                  </label>
+                  <label class="admin-field">
+                    <span class="admin-label">当前状态</span>
+                    <input class="admin-input" id="work-prop-status" type="text" maxlength="200" placeholder="原型验证完成" />
+                  </label>
+                </div>
+
+                <div class="admin-grid-2">
+                  <label class="admin-field">
+                    <span class="admin-label">技术栈标签（用英文或中文逗号分隔）</span>
+                    <input class="admin-input" id="work-prop-stack" type="text" maxlength="400" placeholder="STM32, C, Kalman Filter, 串级 PID" />
+                  </label>
+                  <label class="admin-field">
+                    <span class="admin-label">代码仓库链接 (https://)</span>
+                    <input class="admin-input is-mono" id="work-prop-repo" type="url" maxlength="260" placeholder="https://github.com/..." />
+                  </label>
+                </div>
+
+                <div class="admin-field">
+                  <div class="admin-sidebar-head">
+                    <span class="admin-label">关键指标卡片（可选，如控制周期 10 ms、稳态误差 ±0.3°）</span>
+                    <button class="admin-btn" id="work-add-metric-btn" type="button">+ 添加指标</button>
+                  </div>
+                  <div class="admin-repeater" id="work-metrics-list"></div>
+                </div>
+
+                <div class="admin-field">
+                  <div class="admin-sidebar-head">
+                    <span class="admin-label">相关外链（演示视频、开源硬件、文档等）</span>
+                    <button class="admin-btn" id="work-add-link-btn" type="button">+ 添加外链</button>
+                  </div>
+                  <div class="admin-repeater" id="work-links-list"></div>
+                </div>
+              </div>
+
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <div>
+                    <h3 class="admin-card-title">项目详述正文</h3>
+                    <p class="admin-card-note">使用 H2 / H3 小标题会自动在阅读页右侧生成章节目录；支持插入多张配图</p>
+                  </div>
+                </div>
+
+                <div class="admin-editor-wrap" data-editor="work">
+                  <div class="admin-editor-toolbar">
+                    <button class="admin-tool-btn" type="button" data-cmd="h2" title="二级标题 (H2)">H2</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="h3" title="三级标题 (H3)">H3</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="p" title="普通段落">正文</button>
+                    <span class="admin-tool-sep" aria-hidden="true"></span>
+                    <button class="admin-tool-btn" type="button" data-cmd="bold" title="加粗">B</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="italic" title="斜体">I</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="strike" title="删除线">S</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="inline-code" title="行内代码">`code`</button>
+                    <span class="admin-tool-sep" aria-hidden="true"></span>
+                    <button class="admin-tool-btn" type="button" data-cmd="ul" title="无序列表">• 列表</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="ol" title="有序列表">1. 列表</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="quote" title="引用块">引用</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="codeblock" title="代码块">代码块</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="table" title="插入两列表格">表格</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="hr" title="分隔线">―</button>
+                    <span class="admin-tool-sep" aria-hidden="true"></span>
+                    <button class="admin-tool-btn" type="button" data-cmd="link" title="插入链接">链接</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="image" title="上传并插入图片">插入图片</button>
+                    <input type="file" data-editor-file accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                    <span class="admin-tool-sep" aria-hidden="true"></span>
+                    <button class="admin-tool-btn" type="button" data-cmd="source" title="切换 HTML 源码视图">HTML</button>
+                  </div>
+
+                  <div class="admin-link-popover" data-link-bar hidden>
+                    <input class="admin-input is-mono" type="url" data-link-input placeholder="输入 https:// 或 mailto: 链接…" />
+                    <button class="admin-btn admin-btn-primary" type="button" data-link-apply>确定</button>
+                    <button class="admin-btn" type="button" data-link-unlink>取消链接</button>
+                    <button class="admin-btn" type="button" data-link-close>关闭</button>
+                  </div>
+
+                  <div
+                    class="admin-richtext np-content"
+                    id="work-body-editor"
+                    contenteditable="true"
+                    data-placeholder="在这里撰写作品背景、硬件架构、算法细节与调试记录…"
+                  ></div>
+                  <textarea class="admin-html-source" id="work-body-source" hidden></textarea>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 2: Site Profile -->
+        <section class="admin-panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-btn-profile" hidden>
+          <form id="profile-form">
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <div>
+                  <h2 class="admin-card-title">首页侧栏名片</h2>
+                  <p class="admin-card-note">控制主页左侧头像、姓名、身份简介与社交入口</p>
+                </div>
+                <div class="admin-card-actions">
+                  <button class="admin-btn admin-btn-primary" id="profile-save-btn" type="submit">保存站点资料</button>
+                </div>
+              </div>
+
+              <div class="admin-field">
+                <span class="admin-label">头像图片</span>
+                <div class="admin-media-row">
+                  <div class="admin-media-preview is-avatar">
+                    <img id="profile-avatar-preview" alt="头像预览" hidden />
+                    <span class="admin-media-empty" id="profile-avatar-empty">无头像</span>
+                  </div>
+                  <div class="admin-media-controls">
+                    <div class="admin-media-btns">
+                      <button class="admin-btn" id="profile-avatar-upload-btn" type="button">上传新头像</button>
+                      <input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                    </div>
+                    <span class="admin-media-hint" id="profile-avatar-status">建议使用正方形清晰头像（自动转 WebP）。</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-grid-3">
+                <label class="admin-field">
+                  <span class="admin-label">姓名 / 昵称 *</span>
+                  <input class="admin-input" id="profile-name" type="text" maxlength="80" required />
+                </label>
+                <label class="admin-field">
+                  <span class="admin-label">身份头衔</span>
+                  <input class="admin-input" id="profile-role" type="text" maxlength="120" placeholder="嵌入式爱好者" />
+                </label>
+                <label class="admin-field">
+                  <span class="admin-label">副标题（可选）</span>
+                  <input class="admin-input" id="profile-headline" type="text" maxlength="200" placeholder="可选的一行状态标语" />
+                </label>
+              </div>
+
+              <label class="admin-field">
+                <span class="admin-label">首页个人简介</span>
+                <textarea class="admin-textarea" id="profile-lede" rows="3" maxlength="600"></textarea>
+              </label>
+
+              <div class="admin-grid-2">
+                <label class="admin-field">
+                  <span class="admin-label">联系邮箱</span>
+                  <input class="admin-input is-mono" id="profile-email" type="email" maxlength="160" placeholder="icefeather2004@gmail.com" />
+                </label>
+                <label class="admin-field">
+                  <span class="admin-label">GitHub 主页</span>
+                  <input class="admin-input is-mono" id="profile-github" type="url" maxlength="240" placeholder="https://github.com/icefeather2004" />
+                </label>
+              </div>
+
+              <div class="admin-field">
+                <div class="admin-sidebar-head">
+                  <span class="admin-label">社交主页链接（自动识别 YouTube / GitHub / Bilibili / Email 图标）</span>
+                  <button class="admin-btn" id="profile-add-social-btn" type="button">+ 添加社交链接</button>
+                </div>
+                <div class="admin-repeater" id="profile-social-list"></div>
+              </div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <div>
+                  <h3 class="admin-card-title">「关于我」详情阅读页 (#about)</h3>
+                  <p class="admin-card-note">点击主页头像或“查看完整介绍”时展开的完整介绍页</p>
+                </div>
+                <div class="admin-card-actions">
+                  <a class="admin-btn" href="index.html#about" target="_blank" rel="noopener">预览关于页 ↗</a>
+                </div>
+              </div>
+
+              <div class="admin-grid-2">
+                <label class="admin-field">
+                  <span class="admin-label">关于页标题</span>
+                  <input class="admin-input" id="profile-about-title" type="text" maxlength="120" placeholder="关于我" />
+                </label>
+                <label class="admin-field">
+                  <span class="admin-label">常用工具标签（逗号分隔）</span>
+                  <input class="admin-input" id="profile-about-stack" type="text" maxlength="400" placeholder="STM32, C, KiCad, FreeRTOS" />
+                </label>
+              </div>
+
+              <label class="admin-field">
+                <span class="admin-label">关于页导语</span>
+                <textarea class="admin-textarea" id="profile-bio" rows="2" maxlength="600"></textarea>
+              </label>
+
+              <div class="admin-grid-3">
+                <label class="admin-field">
+                  <span class="admin-label">属性：身份</span>
+                  <input class="admin-input" id="profile-about-identity" type="text" maxlength="120" />
+                </label>
+                <label class="admin-field">
+                  <span class="admin-label">属性：关注方向</span>
+                  <input class="admin-input" id="profile-about-focus" type="text" maxlength="160" />
+                </label>
+                <label class="admin-field">
+                  <span class="admin-label">属性：最近在做</span>
+                  <input class="admin-input" id="profile-about-now" type="text" maxlength="160" />
+                </label>
+              </div>
+
+              <div class="admin-field">
+                <span class="admin-label">关于页顶部横幅封面（可选）</span>
+                <div class="admin-media-row">
+                  <div class="admin-media-preview">
+                    <img id="profile-cover-preview" alt="关于页横幅预览" hidden />
+                    <span class="admin-media-empty" id="profile-cover-empty">无横幅</span>
+                  </div>
+                  <div class="admin-media-controls">
+                    <div class="admin-media-btns">
+                      <button class="admin-btn" id="profile-cover-upload-btn" type="button">上传横幅图</button>
+                      <button class="admin-btn" id="profile-cover-clear-btn" type="button">移除横幅</button>
+                      <input id="profile-cover-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                    </div>
+                    <span class="admin-media-hint" id="profile-cover-status">建议宽幅图片，自动压缩为 WebP。</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-field">
+                <span class="admin-label">关于我正文</span>
+                <div class="admin-editor-wrap" data-editor="about">
+                  <div class="admin-editor-toolbar">
+                    <button class="admin-tool-btn" type="button" data-cmd="h2">H2</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="h3">H3</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="p">正文</button>
+                    <span class="admin-tool-sep" aria-hidden="true"></span>
+                    <button class="admin-tool-btn" type="button" data-cmd="bold">B</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="italic">I</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="strike">S</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="inline-code">`code`</button>
+                    <span class="admin-tool-sep" aria-hidden="true"></span>
+                    <button class="admin-tool-btn" type="button" data-cmd="ul">• 列表</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="ol">1. 列表</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="quote">引用</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="codeblock">代码块</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="hr">―</button>
+                    <span class="admin-tool-sep" aria-hidden="true"></span>
+                    <button class="admin-tool-btn" type="button" data-cmd="link">链接</button>
+                    <button class="admin-tool-btn" type="button" data-cmd="image">插入图片</button>
+                    <input type="file" data-editor-file accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                    <span class="admin-tool-sep" aria-hidden="true"></span>
+                    <button class="admin-tool-btn" type="button" data-cmd="source">HTML</button>
+                  </div>
+
+                  <div class="admin-link-popover" data-link-bar hidden>
+                    <input class="admin-input is-mono" type="url" data-link-input placeholder="输入 https:// 或 mailto: 链接…" />
+                    <button class="admin-btn admin-btn-primary" type="button" data-link-apply>确定</button>
+                    <button class="admin-btn" type="button" data-link-unlink>取消链接</button>
+                    <button class="admin-btn" type="button" data-link-close>关闭</button>
+                  </div>
+
+                  <div
+                    class="admin-richtext np-content"
+                    id="about-body-editor"
+                    contenteditable="true"
+                    data-placeholder="写下你的技术兴趣、经历与联系方式…"
+                  ></div>
+                  <textarea class="admin-html-source" id="about-body-source" hidden></textarea>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <!-- Delete confirmation modal -->
+    <div class="admin-modal" id="admin-delete-modal" role="dialog" aria-modal="true" aria-labelledby="admin-delete-title" hidden>
+      <div class="admin-modal-card">
+        <h3 id="admin-delete-title">确认删除作品？</h3>
+        <p id="admin-delete-desc">删除后展示页将立即移除该作品（数据库 revisions 中会保留最近快照以便紧急恢复）。</p>
+        <div class="admin-modal-actions">
+          <button class="admin-btn" id="admin-delete-cancel" type="button">取消</button>
+          <button class="admin-btn admin-btn-danger" id="admin-delete-confirm" type="button">确认删除</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="np-toast" id="admin-toast" role="status" aria-live="polite"></div>
+
+    <script src="assets/admin.js"></script>
+  </body>
+</html>

@@ -211,7 +211,16 @@ export function buildApp({
       }
       const ext = path.extname(target).toLowerCase();
       reply.header("X-Content-Type-Options", "nosniff");
-      if (path.basename(target).toLowerCase() === "admin.html") {
+      reply.header("Referrer-Policy", "strict-origin-when-cross-origin");
+      const isAdminPage = path.basename(target).toLowerCase() === "admin.html";
+      if (ext === ".html") {
+        const frameAncestors = isAdminPage ? "'none'" : "'self'";
+        reply.header(
+          "Content-Security-Policy",
+          `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors ${frameAncestors}; form-action 'self'`
+        );
+      }
+      if (isAdminPage) {
         reply.header("X-Robots-Tag", "noindex, nofollow");
       }
       reply.type(STATIC_MIME[ext] || "application/octet-stream");

@@ -20,24 +20,24 @@
     <main id="main">
       <div class="home-shell">
         <aside class="home-sidebar">
-          <a class="home-avatar brand-avatar has-image" href="about.html" aria-label="关于我">
-            <span class="brand-avatar-initial" aria-hidden="true">Y</span>
+          <a class="home-avatar brand-avatar has-image" id="home-avatar-link" href="#about" aria-label="关于我">
+            <span class="brand-avatar-initial" id="brand-avatar-initial" aria-hidden="true">Y</span>
             <img class="brand-avatar-img" id="brand-avatar" src="assets/avatar.webp" alt="" decoding="async" />
           </a>
 
-          <h1 class="home-name">Yihan</h1>
-          <p class="home-role">嵌入式爱好者</p>
+          <h1 class="home-name" id="home-name">Yihan</h1>
+          <p class="home-role" id="home-role">嵌入式爱好者</p>
+          <p class="home-headline" id="home-headline" hidden></p>
           <p class="home-intro" id="home-lede">
             我是 yihan，我喜欢有趣的电子DIY，相比理论，我更喜欢动手将想法变成现实。
           </p>
-          <script src="assets/home-text.js"></script>
 
           <div class="home-actions">
-            <a class="btn btn-ghost home-more" href="about.html">查看完整介绍</a>
+            <a class="btn btn-ghost home-more" id="home-about-btn" href="#about">查看完整介绍</a>
           </div>
 
           <nav class="home-nav" aria-label="主导航">
-            <div class="home-social" aria-label="社交主页">
+            <div class="home-social" id="home-social" aria-label="社交主页">
               <a
                 class="home-social-link"
                 href="https://www.youtube.com/@%E7%BE%BD2004"
@@ -85,6 +85,7 @@
             <button
               class="theme-toggle"
               type="button"
+              data-theme-toggle
               aria-label="切换深色模式"
               title="切换深色模式"
             >
@@ -100,388 +101,253 @@
         </aside>
 
         <div class="home-content">
-      <!-- Selected work -->
-      <section class="section work-section home-work" id="work">
-        <div class="container">
-          <div class="work-layout">
-            <aside class="work-index reveal" aria-label="作品目录">
-              <h2 class="work-title">作品</h2>
-              <ol class="work-index-list">
-                <li>
-                  <a class="is-active" href="#project-reuleaux" aria-current="true">
-                    <span class="work-index-name">自平衡莱洛三角形</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="#project-car3">
-                    <span class="work-index-name">2024年电赛H题</span>
-                  </a>
-                </li>
-              </ol>
-              <button
-                class="work-upload"
-                id="work-upload-btn"
-                type="button"
-                aria-haspopup="dialog"
-                aria-controls="upload-modal"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                上传项目
-              </button>
-            </aside>
+          <!-- Selected work (dynamic via /api/content + SSE) -->
+          <section class="section work-section home-work" id="work">
+            <div class="container">
+              <div class="work-layout">
+                <aside class="work-index reveal" aria-label="作品目录">
+                  <h2 class="work-title">作品</h2>
+                  <ol class="work-index-list" id="work-index-list">
+                    <li>
+                      <a class="is-active" href="#work/reuleaux-triangle" data-work-index="0" aria-current="true">
+                        <span class="work-index-name">自平衡莱洛三角形</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="#work/car3" data-work-index="1">
+                        <span class="work-index-name">2024年电赛H题</span>
+                      </a>
+                    </li>
+                  </ol>
+                </aside>
 
-            <div class="work-carousel-wrap reveal">
-              <div
-                class="work-carousel"
-                id="work-carousel"
-                role="region"
-                aria-label="作品图片"
-              >
-              <a
-                class="project-tile has-cover"
-                id="project-reuleaux"
-                href="projects/reuleaux-triangle.html"
-                data-project="reuleaux-triangle"
-                aria-labelledby="project-reuleaux-title"
-              >
-                <div class="project-tile-art" aria-hidden="true">
-                  <svg viewBox="0 0 960 480" fill="none" preserveAspectRatio="xMidYMid slice">
-                    <defs>
-                      <pattern id="tile-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                        <path d="M40 0H0V40" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
-                      </pattern>
-                    </defs>
-                    <rect width="960" height="480" fill="url(#tile-grid)" />
-                    <circle
-                      cx="480"
-                      cy="240"
-                      r="172"
-                      stroke="rgba(255,255,255,0.22)"
-                      stroke-width="1.2"
-                      stroke-dasharray="2 8"
-                      stroke-linecap="round"
-                    />
-                    <circle cx="480" cy="68" r="3.5" fill="#4d94ff" />
-                    <path
-                      d="M480 110 A225.17 225.17 0 0 1 592.58 305 A225.17 225.17 0 0 1 367.42 305 A225.17 225.17 0 0 1 480 110 Z"
-                      stroke="#ffffff"
-                      stroke-width="1.6"
-                      stroke-linejoin="round"
-                    />
-                    <path
-                      d="M480 110 L592.58 305 L367.42 305 Z"
-                      stroke="rgba(255,255,255,0.3)"
-                      stroke-width="1"
-                      stroke-dasharray="4 8"
-                    />
-                    <g stroke="rgba(255,255,255,0.45)" stroke-width="1">
-                      <line x1="480" y1="230" x2="480" y2="250" />
-                      <line x1="470" y1="240" x2="490" y2="240" />
-                    </g>
-                    <circle cx="480" cy="240" r="2.5" fill="rgba(255,255,255,0.8)" />
-                  </svg>
+                <div class="work-carousel-wrap reveal">
+                  <div
+                    class="work-carousel"
+                    id="work-carousel"
+                    role="region"
+                    aria-label="作品图片"
+                  >
+                    <a
+                      class="project-tile has-cover"
+                      href="#work/reuleaux-triangle"
+                      data-slug="reuleaux-triangle"
+                    >
+                      <img class="project-tile-img" src="assets/cover-reuleaux-triangle.webp" alt="" decoding="async" />
+                      <div class="project-tile-overlay">
+                        <h3>自平衡莱洛三角形</h3>
+                        <p class="project-tile-desc">
+                          一个会自己保持平衡的莱洛三角形。用一块 STM32、一个惯性传感器和一只动量轮，通过Kalman互补滤波和串级PID将“保持平衡”解耦成可调节的参数。
+                        </p>
+                        <span class="project-tile-cta">查看项目 <span class="arrow" aria-hidden="true">→</span></span>
+                      </div>
+                    </a>
+
+                    <a
+                      class="project-tile"
+                      href="#work/car3"
+                      data-slug="car3"
+                    >
+                      <div class="project-tile-art" aria-hidden="true">
+                        <svg viewBox="0 0 960 640" fill="none" preserveAspectRatio="xMidYMid slice">
+                          <rect width="960" height="640" fill="#0a0a0c" />
+                          <circle cx="480" cy="320" r="200" stroke="rgba(255,255,255,0.15)" stroke-width="1.2" stroke-dasharray="2 10" />
+                          <path d="M80 160H880" stroke="rgba(255,255,255,0.55)" stroke-width="12" stroke-linecap="round" />
+                          <path d="M80 160H880" stroke="rgba(77,148,255,0.45)" stroke-width="2" stroke-linecap="round" />
+                          <circle cx="480" cy="160" r="4" fill="#4d94ff" />
+                          <rect x="412" y="232" width="136" height="220" rx="38" stroke="#ffffff" stroke-width="4" />
+                        </svg>
+                      </div>
+                      <div class="project-tile-overlay">
+                        <h3>2024年电赛H题</h3>
+                        <p class="project-tile-desc">
+                          一台基于 STM32F407 的寻迹小车：8 路灰度传感器负责找线，PID 输出驱动左右轮差速，MPU6050 的 Yaw 负责直线段的航向保持。
+                        </p>
+                        <span class="project-tile-cta">查看项目 <span class="arrow" aria-hidden="true">→</span></span>
+                      </div>
+                    </a>
+                  </div>
+
+                  <div class="work-carousel-controls" id="work-carousel-controls" aria-label="切换作品">
+                    <button
+                      class="work-carousel-btn is-prev"
+                      id="work-prev-btn"
+                      type="button"
+                      aria-label="上一个项目"
+                      title="上一个项目"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6" />
+                      </svg>
+                    </button>
+                    <button
+                      class="work-carousel-btn is-next"
+                      id="work-next-btn"
+                      type="button"
+                      aria-label="下一个项目"
+                      title="下一个项目"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
-
-                <img class="project-tile-img" id="project-cover" src="assets/cover-reuleaux-triangle.webp" data-default-src="assets/cover-reuleaux-triangle.webp" alt="" decoding="async" />
-
-                <div class="project-tile-overlay">
-                  <h3 id="project-reuleaux-title">自平衡莱洛三角形</h3>
-                  <p class="project-tile-desc">
-                    一个会自己保持平衡的莱洛三角形。用一块 STM32、一个惯性传感器和一只动量轮，通过Kalman互补滤波和串级PID将“保持平衡”解耦成可调节的参数。
-                  </p>
-                  <span class="project-tile-cta">查看项目 <span class="arrow" aria-hidden="true">→</span></span>
-                </div>
-              </a>
-
-              <a
-                class="project-tile"
-                id="project-car3"
-                href="projects/car3.html"
-                data-project="car3"
-                aria-labelledby="project-car3-title"
-              >
-                <div class="project-tile-art" aria-hidden="true">
-                  <svg viewBox="0 0 960 640" fill="none" preserveAspectRatio="xMidYMid slice">
-                    <defs>
-                      <pattern id="tile-grid-car" width="40" height="40" patternUnits="userSpaceOnUse">
-                        <path d="M40 0H0V40" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
-                      </pattern>
-                    </defs>
-                    <rect width="960" height="640" fill="url(#tile-grid-car)" />
-                    <circle cx="480" cy="320" r="200" stroke="rgba(255,255,255,0.15)" stroke-width="1.2" stroke-dasharray="2 10" />
-                    <path d="M80 160H880" stroke="rgba(255,255,255,0.55)" stroke-width="12" stroke-linecap="round" />
-                    <path d="M80 160H880" stroke="rgba(77,148,255,0.45)" stroke-width="2" stroke-linecap="round" />
-                    <circle cx="480" cy="160" r="4" fill="#4d94ff" />
-                    <g stroke="rgba(160,210,255,0.32)" stroke-width="1.5" stroke-dasharray="3 9" stroke-linecap="round">
-                      <line x1="424" y1="214" x2="424" y2="176" />
-                      <line x1="440" y1="214" x2="440" y2="176" />
-                      <line x1="456" y1="214" x2="456" y2="176" />
-                      <line x1="472" y1="214" x2="472" y2="176" />
-                      <line x1="488" y1="214" x2="488" y2="176" />
-                      <line x1="504" y1="214" x2="504" y2="176" />
-                      <line x1="520" y1="214" x2="520" y2="176" />
-                      <line x1="536" y1="214" x2="536" y2="176" />
-                    </g>
-                    <rect x="412" y="232" width="136" height="220" rx="38" stroke="#ffffff" stroke-width="4" />
-                    <rect x="432" y="270" width="96" height="48" rx="16" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
-                    <path d="M430 410h100" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
-                    <rect x="386" y="268" width="18" height="54" rx="9" stroke="rgba(255,255,255,0.55)" stroke-width="2" />
-                    <rect x="556" y="268" width="18" height="54" rx="9" stroke="rgba(255,255,255,0.55)" stroke-width="2" />
-                    <rect x="386" y="368" width="18" height="54" rx="9" stroke="rgba(255,255,255,0.55)" stroke-width="2" />
-                    <rect x="556" y="368" width="18" height="54" rx="9" stroke="rgba(255,255,255,0.55)" stroke-width="2" />
-                    <g fill="rgba(255,255,255,0.8)">
-                      <circle cx="424" cy="214" r="3" />
-                      <circle cx="440" cy="214" r="3" />
-                      <circle cx="456" cy="214" r="3" />
-                      <circle cx="472" cy="214" r="3" />
-                      <circle cx="488" cy="214" r="3" />
-                      <circle cx="504" cy="214" r="3" />
-                      <circle cx="520" cy="214" r="3" />
-                      <circle cx="536" cy="214" r="3" />
-                    </g>
-                    <circle cx="480" cy="214" r="4" fill="#4d94ff" />
-                    <circle cx="480" cy="300" r="2.5" fill="rgba(255,255,255,0.8)" />
-                  </svg>
-                </div>
-
-                <img class="project-tile-img" id="project-cover-car3" alt="" decoding="async" hidden />
-
-                <div class="project-tile-overlay">
-                  <h3 id="project-car3-title">2024年电赛H题</h3>
-                  <p class="project-tile-desc">
-                    一台基于 STM32F407 的寻迹小车：8 路灰度传感器负责找线，PID 输出驱动左右轮差速，MPU6050 的 Yaw 负责直线段的航向保持。
-                  </p>
-                  <span class="project-tile-cta">查看项目 <span class="arrow" aria-hidden="true">→</span></span>
-                </div>
-              </a>
-              </div>
-              <div class="work-carousel-controls" id="work-carousel-controls" aria-label="切换作品">
-                <button
-                  class="work-carousel-btn is-prev"
-                  id="work-prev-btn"
-                  type="button"
-                  aria-label="上一个项目"
-                  title="上一个项目"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" />
-                  </svg>
-                </button>
-                <button
-                  class="work-carousel-btn is-next"
-                  id="work-next-btn"
-                  type="button"
-                  aria-label="下一个项目"
-                  title="下一个项目"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                </button>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <script src="assets/home-work-text.js"></script>
-
-      <!-- Posts -->
-      <section class="section home-posts" id="posts">
-        <div class="container">
-          <div class="posts-head">
-            <h2 class="posts-title reveal">帖子</h2>
-            <button
-              class="work-upload posts-upload-btn reveal"
-              id="post-upload-btn"
-              type="button"
-              aria-haspopup="dialog"
-              aria-controls="post-upload-modal"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              上传帖子
-            </button>
-          </div>
-          <div class="posts-grid reveal" id="posts-list">
-            <article class="post-card" data-baked-id="pmxuf60im-yr7fw">
-              <a class="post-card-link" href="posts/car-line-following-pid.html">
-                <div class="post-card-cover">
-                  <img alt="" loading="lazy" decoding="async" src="assets/covers/car-line-following-pid.webp" />
-                </div>
-                <h3 class="post-card-title">用质心算法和PID闭环控制解决智能车的循迹问题</h3>
-                <p class="post-card-desc">在遇到处理离散变量进行控制的场景时，能不能利用PID闭环控制解决？</p>
-              </a>
-            </article>
-            <article class="post-card" data-baked-id="pmxu887r1-nvb0q">
-              <a class="post-card-link" href="posts/state-machine.html">
-                <div class="post-card-cover">
-                  <img alt="" loading="lazy" decoding="async" src="assets/covers/state-machine.webp" />
-                </div>
-                <h3 class="post-card-title">解决复杂控制逻辑的一种方法：状态机</h3>
-                <p class="post-card-desc">状态机是一种记录系统当前状态，并用转换规则规定系统在各种输入下如何变化的模型。</p>
-              </a>
-            </article>
-            <article class="post-card" data-baked-id="pmxttm16p-27wgk">
-              <a class="post-card-link" href="posts/three-led-timer.html">
-                <div class="post-card-cover">
-                  <img alt="" loading="lazy" decoding="async" src="assets/covers/three-led-timer.webp" />
-                </div>
-                <h3 class="post-card-title">三颗LED需要不同闪烁频率怎么办？用定时器</h3>
-                <p class="post-card-desc">实现功能：点亮三个 LED，分别以 200 ms、300 ms、500 ms 为间隔翻转电平，实现闪烁。</p>
-              </a>
-            </article>
-            <article class="post-card" data-baked-id="pmxtsmkk3-royhn">
-              <a class="post-card-link" href="posts/flowing-led-state-machine.html">
-                <div class="post-card-cover">
-                  <img alt="" loading="lazy" decoding="async" src="assets/covers/flowing-led-state-machine.webp" />
-                </div>
-                <h3 class="post-card-title">通过状态机和定时器控制流水灯</h3>
-                <p class="post-card-desc">这是一次基于STM32单片机程序的练习，包含了我对所学内容的一些个人见解。</p>
-              </a>
-            </article>
-          </div>
-        </div>
-      </section>
+          <!-- Static Posts (Option 2 preserved) -->
+          <section class="section home-posts" id="posts">
+            <div class="container">
+              <div class="posts-head">
+                <h2 class="posts-title reveal">帖子</h2>
+              </div>
+              <div class="posts-grid reveal" id="posts-list">
+                <article class="post-card" data-baked-id="pmxuf60im-yr7fw">
+                  <a class="post-card-link" href="posts/car-line-following-pid.html">
+                    <div class="post-card-cover">
+                      <img alt="" loading="lazy" decoding="async" src="assets/covers/car-line-following-pid.webp" />
+                    </div>
+                    <h3 class="post-card-title">用质心算法和PID闭环控制解决智能车的循迹问题</h3>
+                    <p class="post-card-desc">在遇到处理离散变量进行控制的场景时，能不能利用PID闭环控制解决？</p>
+                  </a>
+                </article>
+                <article class="post-card" data-baked-id="pmxu887r1-nvb0q">
+                  <a class="post-card-link" href="posts/state-machine.html">
+                    <div class="post-card-cover">
+                      <img alt="" loading="lazy" decoding="async" src="assets/covers/state-machine.webp" />
+                    </div>
+                    <h3 class="post-card-title">解决复杂控制逻辑的一种方法：状态机</h3>
+                    <p class="post-card-desc">状态机是一种记录系统当前状态，并用转换规则规定系统在各种输入下如何变化的模型。</p>
+                  </a>
+                </article>
+                <article class="post-card" data-baked-id="pmxttm16p-27wgk">
+                  <a class="post-card-link" href="posts/three-led-timer.html">
+                    <div class="post-card-cover">
+                      <img alt="" loading="lazy" decoding="async" src="assets/covers/three-led-timer.webp" />
+                    </div>
+                    <h3 class="post-card-title">三颗LED需要不同闪烁频率怎么办？用定时器</h3>
+                    <p class="post-card-desc">实现功能：点亮三个 LED，分别以 200 ms、300 ms、500 ms 为间隔翻转电平，实现闪烁。</p>
+                  </a>
+                </article>
+                <article class="post-card" data-baked-id="pmxtsmkk3-royhn">
+                  <a class="post-card-link" href="posts/flowing-led-state-machine.html">
+                    <div class="post-card-cover">
+                      <img alt="" loading="lazy" decoding="async" src="assets/covers/flowing-led-state-machine.webp" />
+                    </div>
+                    <h3 class="post-card-title">通过状态机和定时器控制流水灯</h3>
+                    <p class="post-card-desc">这是一次基于STM32单片机程序的练习，包含了我对所学内容的一些个人见解。</p>
+                  </a>
+                </article>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </main>
 
-    <div class="np-modal upload-modal" id="upload-modal" hidden>
-      <div class="np-modal-backdrop" data-upload-close></div>
-      <div
-        class="np-modal-card upload-card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="upload-modal-title"
-      >
-        <h2 id="upload-modal-title">上传项目</h2>
+    <!-- Full-screen In-page Reader (#work/<slug> and #about) -->
+    <div
+      class="reader-overlay"
+      id="reader-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reader-title"
+      hidden
+    >
+      <div class="reader-progress-track" aria-hidden="true">
+        <div class="reader-progress-bar" id="reader-progress-bar"></div>
+      </div>
 
-        <div class="upload-drop" id="upload-drop">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 16V4M7 9l5-5 5 5" />
-            <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
-          </svg>
-          <div class="upload-drop-main">
-            <strong>拖入文件，或</strong>
-            <button class="btn btn-ghost" type="button" id="upload-pick">选择文件</button>
+      <header class="reader-header">
+        <div class="reader-header-inner">
+          <button class="reader-back-btn" id="reader-back-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+            <span>返回</span>
+          </button>
+
+          <span class="reader-crumb" id="reader-crumb"></span>
+
+          <div class="reader-header-actions">
+            <button class="reader-action-btn" id="reader-copy-btn" type="button" title="复制当前页面链接">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              <span class="reader-action-label" id="reader-copy-label">复制链接</span>
+            </button>
+
+            <button
+              class="theme-toggle"
+              type="button"
+              data-theme-toggle
+              aria-label="切换深色模式"
+              title="切换深色模式"
+            >
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5 8.5 8.5 0 1 0 20.5 14.1Z" />
+              </svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+            </button>
           </div>
-          <input type="file" id="upload-file" accept=".zip,.html,.htm" hidden />
         </div>
+      </header>
 
-        <div class="upload-status" id="upload-status" role="status" aria-live="polite"></div>
+      <div class="np-page reader-page">
+        <div class="reader-shell">
+          <div class="reader-hero">
+            <div class="reader-cover" id="reader-cover" hidden>
+              <img id="reader-cover-img" alt="" decoding="async" />
+            </div>
 
-        <div class="upload-preview" id="upload-preview" hidden>
-          <div class="upload-preview-main">
-            <div class="upload-cover-wrap">
-              <img class="upload-cover" id="upload-cover" alt="" hidden />
-              <span class="upload-cover-fallback" id="upload-cover-fallback" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="5" y="3" width="14" height="18" rx="2" />
-                  <path d="M8 8h8M8 12h8M8 16h5" />
-                </svg>
-              </span>
+            <div class="reader-avatar-badge" id="reader-avatar-badge" hidden>
+              <img id="reader-avatar-img" alt="" decoding="async" />
             </div>
-            <div class="upload-fields">
-              <label class="upload-field">
-                <span>项目名称</span>
-                <input type="text" id="upload-name" maxlength="120" />
-              </label>
-              <label class="upload-field">
-                <span>简介</span>
-                <textarea id="upload-summary" rows="3" maxlength="300"></textarea>
-              </label>
-            </div>
+
+            <div class="reader-kicker" id="reader-kicker" hidden></div>
+            <h1 class="np-title" id="reader-title"></h1>
+            <p class="np-lede" id="reader-lede"></p>
+
+            <div class="reader-metrics" id="reader-metrics" hidden></div>
+            <dl class="np-props" id="reader-props"></dl>
+            <div class="reader-links-row" id="reader-links" hidden></div>
+
+            <hr class="np-rule" />
           </div>
-          <div class="np-modal-actions">
-            <button class="btn btn-ghost" type="button" data-upload-close>取消</button>
-            <button class="btn btn-primary" type="button" id="upload-add-btn">添加到项目</button>
+
+          <div class="reader-body-grid" id="reader-body-grid">
+            <article class="reader-article">
+              <details class="reader-toc-mobile" id="reader-toc-mobile" hidden>
+                <summary>本文目录</summary>
+                <ul class="reader-toc-list" id="reader-toc-mobile-list"></ul>
+              </details>
+              <div class="np-content" id="reader-body"></div>
+            </article>
+
+            <aside class="reader-toc-aside" id="reader-toc-aside" aria-label="章节目录" hidden>
+              <h2 class="reader-toc-title">目录</h2>
+              <ul class="reader-toc-list" id="reader-toc-list"></ul>
+            </aside>
           </div>
+
+          <nav class="reader-neighbors" id="reader-neighbors" aria-label="相邻作品" hidden></nav>
         </div>
       </div>
     </div>
 
-    <div class="np-modal upload-modal" id="post-upload-modal" hidden>
-      <div class="np-modal-backdrop" data-post-upload-close></div>
-      <div
-        class="np-modal-card upload-card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="post-upload-modal-title"
-      >
-        <h2 id="post-upload-modal-title">上传帖子</h2>
-
-        <div class="upload-drop" id="post-upload-drop">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 16V4M7 9l5-5 5 5" />
-            <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
-          </svg>
-          <div class="upload-drop-main">
-            <strong>拖入文件，或</strong>
-            <button class="btn btn-ghost" type="button" id="post-upload-pick">选择文件</button>
-          </div>
-          <input type="file" id="post-upload-file" accept=".zip,.html,.htm" hidden />
-        </div>
-
-        <div class="upload-status" id="post-upload-status" role="status" aria-live="polite"></div>
-
-        <div class="upload-preview" id="post-upload-preview" hidden>
-          <div class="upload-preview-main">
-            <div class="upload-cover-wrap">
-              <img class="upload-cover" id="post-upload-cover" alt="" hidden />
-              <span class="upload-cover-fallback" id="post-upload-cover-fallback" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="5" y="3" width="14" height="18" rx="2" />
-                  <path d="M8 8h8M8 12h8M8 16h5" />
-                </svg>
-              </span>
-              <button class="upload-cover-btn" type="button" id="post-upload-cover-btn">选择封面</button>
-              <input type="file" id="post-upload-cover-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
-            </div>
-            <div class="upload-fields">
-              <label class="upload-field">
-                <span>帖子标题</span>
-                <input type="text" id="post-upload-title" maxlength="120" />
-              </label>
-              <label class="upload-field">
-                <span>摘要</span>
-                <textarea id="post-upload-summary" rows="3" maxlength="300"></textarea>
-              </label>
-            </div>
-          </div>
-          <div class="np-modal-actions">
-            <button class="btn btn-ghost" type="button" data-post-upload-close>取消</button>
-            <button class="btn btn-primary" type="button" id="post-upload-add-btn">发布帖子</button>
-          </div>
-        </div>
-      </div>
+    <div class="reader-lightbox" id="reader-lightbox" role="dialog" aria-modal="true" aria-label="查看原图" hidden>
+      <img id="reader-lightbox-img" alt="" />
     </div>
 
     <div class="np-toast" id="home-toast" role="status" aria-live="polite"></div>
 
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <p>© <span data-year>2026</span> Yihan · 保持好奇，持续构建。</p>
-      </div>
-    </footer>
-
-    <script src="assets/cover-art.js" defer></script>
-    <script src="assets/site-data.js" defer></script>
-    <script src="assets/site-avatar.js" defer></script>
-    <script src="assets/home-intro.js" defer></script>
-    <script src="assets/main.js" defer></script>
-    <script src="assets/home-cover.js" defer></script>
-    <script src="assets/home-work-names.js" defer></script>
-    <script src="assets/home-work-desc.js" defer></script>
-    <script src="assets/work-carousel.js" defer></script>
-    <script src="assets/collection-data.js" defer></script>
-    <script src="assets/uploads-data.js" defer></script>
-    <script src="assets/image-utils.js" defer></script>
-    <script src="assets/project-upload.js" defer></script>
-    <script src="assets/posts-data.js" defer></script>
-    <script src="assets/posts-upload.js" defer></script>
+    <script src="assets/main.js"></script>
+    <script src="assets/home-app.js"></script>
   </body>
 </html>

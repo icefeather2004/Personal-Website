@@ -519,3 +519,87 @@ test("tools/migrate.js imports existing public/ profile, works, and media idempo
   assert.equal(secondRun.version, firstRun.version);
   assert.equal(secondRun.mediaCount, firstRun.mediaCount);
 });
+
+test("public HTML pages comply with strict CSP and admin.html carries noindex", async (t) => {
+  const publicDir = path.join(repoRoot, "public");
+  const htmlFiles = [
+    path.join(publicDir, "index.html"),
+    path.join(publicDir, "admin.html"),
+    path.join(publicDir, "about.html"),
+    ...fs
+      .readdirSync(path.join(publicDir, "posts"))
+      .filter((f) => f.endsWith(".html"))
+      .map((f) => path.join(publicDir, "posts", f)),
+    ...fs
+      .readdirSync(path.join(publicDir, "projects"))
+      .filter((f) => f.endsWith(".html"))
+      .map((f) => path.join(publicDir, "projects", f)),
+  ];
+
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(file, "utf8");
+    const rel = path.relative(repoRoot, file);
+    assert.doesNotMatch(
+      html,
+      /<script(?![^>]*\bsrc=)[^>]*>/i,
+      `${rel} must not contain inline <script>`
+    );
+    assert.doesNotMatch(
+      html,
+      /<style[\s>]/i,
+      `${rel} must not contain inline <style>`
+    );
+    assert.doesNotMatch(
+      html,
+      /\sstyle\s*=\s*["']/i,
+      `${rel} must not contain inline style="" attributes`
+    );
+    assert.doesNotMatch(
+      html,
+      /\son(?:click|load|error|input|change|submit|keydown|keyup)\s*=/i,
+      `${rel} must not contain inline on* event handlers`
+    );
+  }
+
+  const indexHtml = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
+  assert.doesNotMatch(indexHtml, /admin\.html/i, "index.html must not link to admin.html");
+
+  const adminHtml = fs.readFileSync(path.join(publicDir, "admin.html"), "utf8");
+  assert.match(adminHtml, /name=["']robots["'][^>]*content=["']noindex,\s*nofollow["']/i);
+  assert.doesNotMatch(
+    adminHtml,
+    /name=["']username["']|type=["']email["'][^>]*id=["']admin-user/i,
+    "admin login must remain password-only"
+  );
+
+  // Verify static serving attaches strict CSP & X-Robots-Tag headers
+  const tmpDir = makeTempDir();
+  const db = openDb(path.join(tmpDir, "site.db"));
+  const app = buildApp({ db, dataDir: tmpDir, publicDir });
+  t.after(async () => {
+    await app.close();
+    db.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  const homeRes = await app.inject({ method: "GET", url: "/" });
+  assert.equal(homeRes.statusCode, 200);
+  assert.match(String(homeRes.headers["content-security-policy"]), /script-src 'self'/);
+  assert.match(String(homeRes.headers["content-security-policy"]), /frame-ancestors 'self'/);
+
+  const adminRes = await app.inject({ method: "GET", url: "/admin.html" });
+  assert.equal(adminRes.statusCode, 200);
+  assert.equal(adminRes.headers["x-robots-tag"], "noindex, nofollow");
+  assert.match(String(adminRes.headers["content-security-policy"]), /frame-ancestors 'none'/);
+
+  for (const oldUrl of [
+    "/posts/car-line-following-pid.html",
+    "/posts/pid-animation.html",
+    "/posts/state-machine.html",
+    "/projects/reuleaux-triangle.html",
+    "/projects/car3.html",
+  ]) {
+    const r = await app.inject({ method: "GET", url: oldUrl });
+    assert.equal(r.statusCode, 200, `expected 200 for ${oldUrl}`);
+  }
+});

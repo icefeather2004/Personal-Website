@@ -112,7 +112,7 @@
       }
     }
 
-    if (rules.length) {
+    if (rules.length && location.protocol === "file:") {
       var style = document.createElement("style");
       style.id = "yihan-cover-hints-style";
       style.textContent = rules.join("");

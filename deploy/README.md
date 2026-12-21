@@ -60,10 +60,10 @@ chmod +x /var/www/website/deploy/backup.sh
 
 ## 切换前检查清单
 
-- [ ] `public/posts/pid-animation.html` 的内联 `<style>` / `<script>` 需拆成外链文件（或该页单独放宽 CSP），否则 CSP `script-src 'self'; style-src 'self'` 下动画失效
-- [ ] 新展示页/管理页不得有内联脚本、内联事件、HTML `style=""` 属性（CSP 要求）
-- [ ] 旧 `/posts/*.html`、`/projects/*.html` 在 CSP 下检查无控制台报错（字体 `local()` 无需处理）
-- [ ] `admin.html` 带 `noindex`
-- [ ] 1440px / 390px 展示页与管理页无横向溢出
-- [ ] 备份手动跑一次 + `PRAGMA integrity_check` 通过
-- [ ] 回滚预案：`git checkout <旧 commit>`（或把 Nginx root 改回 `/var/www/website`）+ `systemctl stop frostedleaves`
+- [x] `public/posts/pid-animation.html` 的内联 `<style>` / `<script>` 与内联 `style=""` 已拆为外链 `pid-animation.css` / `pid-animation.js`；站点级 `frame-ancestors` 设为 `'self'`（`admin.html` 保持 `'none'`），严格 CSP 下同源 iframe 动画正常
+- [x] 新展示页/管理页不得有内联脚本、内联事件、HTML `style=""` 属性（CSP 要求，已通过 `node --test` 与 Chrome CDP 校验）
+- [x] 旧 `/posts/*.html`、`/projects/*.html` 在 CSP 下检查无控制台报错（`theme-init.js` 仅在 `file:` 下注入 `<style>`）
+- [x] `admin.html` 带 `noindex, nofollow`（含 `<meta name="robots">` 与响应头 `X-Robots-Tag`）
+- [x] 1440px / 390px 展示页与管理页无横向溢出（已通过 Chrome CDP 实测）
+- [ ] 服务器切换时：运行 `node tools/migrate.js`、`node tools/set-password.js`，手动跑一次 `deploy/backup.sh` + `PRAGMA integrity_check` 通过
+- [ ] 回滚预案：`git checkout 5144160`（或把 Nginx root 改回 `/var/www/website`）+ `systemctl stop frostedleaves`
