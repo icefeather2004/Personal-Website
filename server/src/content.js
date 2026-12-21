@@ -1,6 +1,6 @@
 import { getContentVersion } from "./db.js";
 
-function parseJson(text, fallback) {
+export function parseJson(text, fallback) {
   try {
     return JSON.parse(text);
   } catch {
@@ -8,7 +8,7 @@ function parseJson(text, fallback) {
   }
 }
 
-function rowToWork(row) {
+export function rowToWork(row) {
   const data = parseJson(row.data, {});
   return {
     ...data,
@@ -21,22 +21,54 @@ function rowToWork(row) {
   };
 }
 
-export function readContent(db) {
-  const version = getContentVersion(db);
-
+export function readProfile(db) {
   const profileRow = db
     .prepare("SELECT data, updated_at FROM profile WHERE id = 1")
     .get();
-  const profile = profileRow
+  return profileRow
     ? { ...parseJson(profileRow.data, {}), updatedAt: profileRow.updated_at }
     : null;
+}
 
-  const works = db
+export function readWorks(db) {
+  return db
     .prepare(
       "SELECT id, slug, title, sort_order, data, created_at, updated_at FROM works ORDER BY sort_order, created_at"
     )
     .all()
     .map(rowToWork);
+}
 
-  return { version, profile, works };
+export function readContent(db) {
+  return {
+    version: getContentVersion(db),
+    profile: readProfile(db),
+    works: readWorks(db),
+  };
+}
+
+export function exportAllData(db) {
+  const content = readContent(db);
+  const media = db
+    .prepare(
+      "SELECT id, filename, mime, width, height, bytes, alt, created_at FROM media ORDER BY created_at"
+    )
+    .all()
+    .map((m) => ({
+      id: m.id,
+      filename: m.filename,
+      url: `/uploads/${m.filename}`,
+      mime: m.mime,
+      width: m.width,
+      height: m.height,
+      bytes: m.bytes,
+      alt: m.alt,
+      createdAt: m.created_at,
+    }));
+
+  return {
+    exportedAt: new Date().toISOString(),
+    ...content,
+    media,
+  };
 }

@@ -8,10 +8,18 @@ const dataDir = process.env.DATA_DIR || path.join(here, "..", "data");
 const dbPath = process.env.DATABASE_PATH || path.join(dataDir, "site.db");
 const host = process.env.HOST || "127.0.0.1";
 const port = Number(process.env.PORT || 8788);
+const isProd = process.env.NODE_ENV === "production";
+const publicDir =
+  !isProd && process.env.SERVE_STATIC !== "0"
+    ? path.join(here, "..", "..", "public")
+    : "";
 
 const db = openDb(dbPath);
 const app = buildApp({
   db,
+  dataDir,
+  publicDir,
+  allowLocalhostOrigin: !isProd,
   logger:
     process.env.LOG_LEVEL === "silent"
       ? false
