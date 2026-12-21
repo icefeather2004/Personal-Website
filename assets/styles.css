@@ -1083,6 +1083,21 @@ html[data-theme="dark"]
   display: none;
 }
 
+.np-content .np-embed iframe {
+  display: block;
+  width: 100%;
+  height: 560px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f6f8fb;
+}
+
+@media (max-width: 640px) {
+  .np-content .np-embed iframe {
+    height: 540px;
+  }
+}
+
 .np-page.is-editing .np-content figcaption:empty {
   display: block;
   min-height: 20px;

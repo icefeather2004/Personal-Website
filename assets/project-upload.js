@@ -1032,6 +1032,15 @@
   }
 
   function sanitizeFigure(el) {
+    // Newer Notion exports wrap code blocks in <figure data-notion-code-syntax>.
+    var preEl = el.querySelector("pre");
+    if (preEl && !el.querySelector("img")) {
+      var pre = document.createElement("pre");
+      var code = document.createElement("code");
+      code.textContent = preEl.textContent.replace(/^\n+|\n+$/g, "");
+      pre.appendChild(code);
+      return pre;
+    }
     var figure = document.createElement("figure");
     var img = el.querySelector("img");
     if (img) {
