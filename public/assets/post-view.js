@@ -12,7 +12,6 @@
   var titleEl = document.getElementById("post-title");
   var summaryEl = document.getElementById("post-summary");
   var dateEl = document.getElementById("post-date");
-  var fileEl = document.getElementById("post-file");
   var contentEl = document.getElementById("post-content");
   var crumbEl = document.getElementById("post-crumb");
   var footerEl = document.getElementById("post-footer");
@@ -73,10 +72,10 @@
       if (crumbEl) crumbEl.textContent = title;
       if (titleEl) titleEl.textContent = title;
       if (summaryEl) summaryEl.textContent = record.summary || "";
-      if (dateEl) dateEl.textContent = formatDate(record.createdAt);
-      if (fileEl) fileEl.textContent = record.fileName || "—";
+      var formattedDate = formatDate(record.createdAt);
+      if (dateEl) dateEl.textContent = formattedDate;
       if (footerEl) {
-        footerEl.textContent = "由 Notion HTML 导入 · " + formatDate(record.createdAt);
+        footerEl.textContent = "发布于 " + formattedDate;
       }
       if (contentEl) contentEl.innerHTML = record.content || "";
 

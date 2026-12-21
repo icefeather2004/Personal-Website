@@ -41,10 +41,16 @@
         var dateText = rec.createdAt ? formatDate(rec.createdAt) : "—";
         var dateEl = document.getElementById(isPost ? "post-date" : "uploaded-date");
         if (dateEl) dateEl.textContent = dateText;
-        var fileEl = document.getElementById(isPost ? "post-file" : "uploaded-file");
-        if (fileEl) fileEl.textContent = rec.fileName || "—";
+        if (!isPost) {
+          var fileEl = document.getElementById("uploaded-file");
+          if (fileEl) fileEl.textContent = rec.fileName || "—";
+        }
         var footerEl = document.getElementById(isPost ? "post-footer" : "uploaded-footer");
-        if (footerEl) footerEl.textContent = "由 Notion HTML 导入 · " + dateText;
+        if (footerEl) {
+          footerEl.textContent = isPost
+            ? "发布于 " + dateText
+            : "由 Notion HTML 导入 · " + dateText;
+        }
 
         if (typeof rec.content === "string") {
           var contentEl = document.getElementById(
