@@ -848,7 +848,16 @@
       a.href = `#work/${encodeURIComponent(prevWork.slug)}`;
       const dir = document.createElement("span");
       dir.className = "reader-neighbor-dir";
-      dir.textContent = "← 上一个作品";
+      const prevIcon = createSvg("0 0 24 24", "neighbor-chevron", (svg) => {
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "3.2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(svgEl("path", { d: "m15 4.5-7.5 7.5L15 19.5" }));
+      });
+      dir.appendChild(prevIcon);
+      dir.appendChild(document.createTextNode("上一个作品"));
       const title = document.createElement("span");
       title.className = "reader-neighbor-title";
       title.textContent = prevWork.title;
@@ -863,7 +872,16 @@
       a.href = `#work/${encodeURIComponent(nextWork.slug)}`;
       const dir = document.createElement("span");
       dir.className = "reader-neighbor-dir";
-      dir.textContent = "下一个作品 →";
+      dir.appendChild(document.createTextNode("下一个作品"));
+      const nextIcon = createSvg("0 0 24 24", "neighbor-chevron", (svg) => {
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "3.2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(svgEl("path", { d: "m9 4.5 7.5 7.5L9 19.5" }));
+      });
+      dir.appendChild(nextIcon);
       const title = document.createElement("span");
       title.className = "reader-neighbor-title";
       title.textContent = nextWork.title;

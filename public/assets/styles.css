@@ -3292,9 +3292,22 @@ body.reader-open {
 }
 
 .reader-neighbor-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
+}
+
+.reader-neighbor-card.is-next .reader-neighbor-dir {
+  justify-content: flex-end;
+}
+
+.reader-neighbor-dir .neighbor-chevron {
+  width: 13px;
+  height: 13px;
+  flex: none;
 }
 
 .reader-neighbor-title {
