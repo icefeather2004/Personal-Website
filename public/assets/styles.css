@@ -2487,8 +2487,35 @@ html[data-theme="dark"]
 
 .home-content .work-section {
   padding-top: 0;
-  padding-bottom: clamp(160px, 22vh, 240px);
+  padding-bottom: clamp(120px, 16vh, 180px);
   border-top: 0;
+}
+
+@media (min-width: 1101px) {
+  .home-shell {
+    padding-top: 0;
+  }
+
+  .home-sidebar {
+    top: 48px;
+    padding-top: 48px;
+  }
+
+  .home-content .work-section {
+    display: flex;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-block: 56px;
+  }
+
+  .home-content .work-section > .container {
+    width: 100%;
+  }
+
+  .home-content .work-index {
+    position: static;
+  }
 }
 
 .work-title {
