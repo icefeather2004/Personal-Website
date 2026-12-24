@@ -1002,13 +1002,8 @@
         dom.readerCoverImg.removeAttribute("src");
       }
 
-      const kickerParts = [work.year, work.category].filter(Boolean);
-      if (kickerParts.length) {
-        dom.readerKicker.textContent = kickerParts.join(" · ");
-        dom.readerKicker.hidden = false;
-      } else {
-        dom.readerKicker.hidden = true;
-      }
+      dom.readerKicker.hidden = true;
+      dom.readerKicker.textContent = "";
 
       dom.readerTitle.textContent = work.title;
       dom.readerLede.textContent = work.lede || "";
