@@ -2497,8 +2497,8 @@ html[data-theme="dark"]
   }
 
   .home-sidebar {
-    top: 48px;
-    padding-top: 48px;
+    top: 0;
+    padding-top: 52px;
   }
 
   .home-content .work-section {
