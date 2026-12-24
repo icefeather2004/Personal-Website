@@ -1994,6 +1994,14 @@ html[data-theme="dark"]
 }
 
 @media (max-width: 760px) {
+  .home-content .work-section {
+    padding-bottom: 72px;
+  }
+
+  .home-content .home-posts {
+    padding-top: 48px;
+  }
+
   .work-carousel {
     aspect-ratio: 4 / 3;
     border-radius: 18px;
@@ -2472,7 +2480,7 @@ html[data-theme="dark"]
 
 .home-content .work-section {
   padding-top: clamp(20px, 2.4vw, 32px);
-  padding-bottom: clamp(64px, 8vw, 112px);
+  padding-bottom: clamp(120px, 16vh, 196px);
   border-top: 0;
 }
 
@@ -2491,8 +2499,8 @@ html[data-theme="dark"]
 /* ---------- Home: posts section ---------- */
 
 .home-content .home-posts {
-  padding-top: clamp(36px, 4.5vw, 64px);
-  padding-bottom: clamp(48px, 6vw, 72px);
+  padding-top: clamp(56px, 6.5vw, 92px);
+  padding-bottom: clamp(56px, 7vw, 88px);
   border-top: 1px solid var(--line);
 }
 

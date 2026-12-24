@@ -82,8 +82,6 @@
     workDeleteBtn: document.getElementById("work-delete-btn"),
     workSaveBtn: document.getElementById("work-save-btn"),
     workTitle: document.getElementById("work-title"),
-    workSlug: document.getElementById("work-slug"),
-    workSort: document.getElementById("work-sort"),
     workYear: document.getElementById("work-year"),
     workCategory: document.getElementById("work-category"),
     workLede: document.getElementById("work-lede"),
@@ -853,12 +851,7 @@
       title.className = "admin-work-item-title";
       title.textContent = w.title;
 
-      const sub = document.createElement("span");
-      sub.className = "admin-work-item-sub";
-      sub.textContent = `#${w.sortOrder ?? 0} · /${w.slug}`;
-
       btn.appendChild(title);
-      btn.appendChild(sub);
       btn.addEventListener("click", () => selectWork(w.id));
       li.appendChild(btn);
       el.workList.appendChild(li);
@@ -879,8 +872,6 @@
     el.workDeleteBtn.hidden = false;
 
     el.workTitle.value = work.title || "";
-    el.workSlug.value = work.slug || "";
-    el.workSort.value = String(work.sortOrder ?? 0);
     el.workYear.value = work.year || "";
     el.workCategory.value = work.category || "";
     el.workLede.value = work.lede || "";
@@ -913,13 +904,11 @@
     renderWorksSidebar();
 
     el.workHeading.textContent = "新建作品";
-    el.workMeta.textContent = "填写标题与英文 slug 后点击“保存并发布”";
+    el.workMeta.textContent = "填写作品内容后点击“保存并发布”";
     el.workPreviewLink.hidden = true;
     el.workDeleteBtn.hidden = true;
 
     el.workTitle.value = "";
-    el.workSlug.value = "";
-    el.workSort.value = String(state.works.length * 10);
     el.workYear.value = String(new Date().getFullYear());
     el.workCategory.value = "";
     el.workLede.value = "";
@@ -943,17 +932,22 @@
 
   el.workNewBtn.addEventListener("click", startNewWork);
 
-  // Auto-fill slug from ASCII parts if creating new work and slug is empty
-  el.workTitle.addEventListener("blur", () => {
-    if (state.selectedWorkId || el.workSlug.value.trim()) return;
-    const ascii = el.workTitle.value
+  function generateUniqueSlug(title) {
+    const base = String(title || "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-    if (ascii) {
-      el.workSlug.value = ascii;
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 48);
+    const taken = new Set(state.works.map((w) => w.slug));
+    if (base && !taken.has(base)) return base;
+    const prefix = base || "work";
+    let candidate = `${prefix}-${Date.now().toString(36).slice(-5)}`;
+    let n = 2;
+    while (taken.has(candidate)) {
+      candidate = `${prefix}-${n++}`;
     }
-  });
+    return candidate;
+  }
 
   el.workForm.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -963,10 +957,16 @@
       ? state.works.find((w) => w.id === state.selectedWorkId)
       : null;
 
+    const title = el.workTitle.value.trim();
+    const slug = existing ? existing.slug : generateUniqueSlug(title);
+    const sortOrder = existing
+      ? Number(existing.sortOrder ?? 0)
+      : state.works.reduce((max, w) => Math.max(max, Number(w.sortOrder ?? 0)), -1) + 1;
+
     const payload = {
-      title: el.workTitle.value.trim(),
-      slug: el.workSlug.value.trim().toLowerCase(),
-      sortOrder: el.workSort.value === "" ? 0 : Number.parseInt(el.workSort.value, 10),
+      title,
+      slug,
+      sortOrder,
       year: el.workYear.value.trim(),
       category: el.workCategory.value.trim(),
       lede: el.workLede.value.trim(),

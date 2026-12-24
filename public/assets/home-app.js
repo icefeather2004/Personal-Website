@@ -601,14 +601,6 @@
       const overlay = document.createElement("div");
       overlay.className = "project-tile-overlay";
 
-      const metaParts = [work.year, work.category].filter(Boolean);
-      if (metaParts.length) {
-        const meta = document.createElement("div");
-        meta.className = "project-tile-meta";
-        meta.textContent = `${String(idx + 1).padStart(2, "0")}  ${metaParts.join(" · ")}`;
-        overlay.appendChild(meta);
-      }
-
       const h3 = document.createElement("h3");
       h3.textContent = work.title;
       overlay.appendChild(h3);
