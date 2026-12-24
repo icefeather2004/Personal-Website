@@ -22,8 +22,8 @@ const DEFAULT_FALLBACK_AVATAR = path.resolve(
   "assets",
   "avatar.webp"
 );
-const CIRCLE_FAVICON_MASK = Buffer.from(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32" fill="#fff"/></svg>'
+const ROUNDED_FAVICON_MASK = Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect x="0" y="0" width="128" height="128" rx="26" ry="26" fill="#fff"/></svg>'
 );
 
 const STATIC_MIME = {
@@ -133,7 +133,7 @@ export function buildApp({
 
   app.get("/api/health", async () => ({ ok: true }));
 
-  // Dynamic 64x64 circular PNG favicon derived from current profile.avatarUrl
+  // Dynamic 128x128 rounded-square PNG favicon derived from current profile.avatarUrl
   let faviconCache = { sourceKey: "", etag: "", png: null };
   app.get("/api/favicon", async (req, reply) => {
     const profile = readProfile(db);
@@ -163,13 +163,13 @@ export function buildApp({
     }
 
     const stat = fs.statSync(sourcePath);
-    const sourceKey = `${sourcePath}:${stat.size}:${Math.trunc(stat.mtimeMs)}`;
+    const sourceKey = `${sourcePath}:${stat.size}:${Math.trunc(stat.mtimeMs)}:rs128`;
     if (faviconCache.sourceKey !== sourceKey || !faviconCache.png) {
       const png = await sharp(sourcePath)
         .rotate()
-        .resize(64, 64, { fit: "cover", position: "centre" })
+        .resize(128, 128, { fit: "cover", position: "centre" })
         .ensureAlpha()
-        .composite([{ input: CIRCLE_FAVICON_MASK, blend: "dest-in" }])
+        .composite([{ input: ROUNDED_FAVICON_MASK, blend: "dest-in" }])
         .png({ compressionLevel: 9 })
         .toBuffer();
       const hash = crypto

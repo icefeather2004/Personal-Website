@@ -604,7 +604,7 @@ test("public HTML pages comply with strict CSP and admin.html carries noindex", 
   }
 });
 
-test("GET /api/favicon returns 64x64 circular PNG and updates when avatar changes", async (t) => {
+test("GET /api/favicon returns 128x128 rounded-square PNG and updates when avatar changes", async (t) => {
   const tmpDir = makeTempDir();
   const uploadsDir = path.join(tmpDir, "uploads");
   fs.mkdirSync(uploadsDir, { recursive: true });
@@ -624,7 +624,7 @@ test("GET /api/favicon returns 64x64 circular PNG and updates when avatar change
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  // 1. Default fallback avatar -> 64x64 PNG + ETag/304
+  // 1. Default fallback avatar -> 128x128 PNG + ETag/304
   const defaultRes = await app.inject({ method: "GET", url: "/api/favicon" });
   assert.equal(defaultRes.statusCode, 200);
   assert.equal(defaultRes.headers["content-type"], "image/png");
@@ -632,8 +632,8 @@ test("GET /api/favicon returns 64x64 circular PNG and updates when avatar change
   assert.match(etag1, /^"fav-[0-9a-f]{16}"$/);
   const meta1 = await sharp(defaultRes.rawPayload).metadata();
   assert.equal(meta1.format, "png");
-  assert.equal(meta1.width, 64);
-  assert.equal(meta1.height, 64);
+  assert.equal(meta1.width, 128);
+  assert.equal(meta1.height, 128);
 
   const notMod = await app.inject({
     method: "GET",
@@ -682,6 +682,6 @@ test("GET /api/favicon returns 64x64 circular PNG and updates when avatar change
   assert.notEqual(etag2, etag1, "favicon ETag must update when avatar changes");
   const meta2 = await sharp(updatedRes.rawPayload).metadata();
   assert.equal(meta2.format, "png");
-  assert.equal(meta2.width, 64);
-  assert.equal(meta2.height, 64);
+  assert.equal(meta2.width, 128);
+  assert.equal(meta2.height, 128);
 });
