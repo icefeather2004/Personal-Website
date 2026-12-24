@@ -11,8 +11,8 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="icon" id="site-favicon" href="/api/favicon" type="image/png" />
-    <script src="assets/theme-init.js?v=20261224b"></script>
-    <link rel="stylesheet" href="assets/styles.css?v=20261224b" />
+    <script src="assets/theme-init.js?v=20261224c"></script>
+    <link rel="stylesheet" href="assets/styles.css?v=20261224c" />
   </head>
   <body class="page-home">
     <a class="skip-link" href="#main">跳到主要内容</a>
@@ -139,7 +139,7 @@
                         <p class="project-tile-desc">
                           一个会自己保持平衡的莱洛三角形。用一块 STM32、一个惯性传感器和一只动量轮，通过Kalman互补滤波和串级PID将“保持平衡”解耦成可调节的参数。
                         </p>
-                        <span class="project-tile-cta">查看项目 <span class="arrow" aria-hidden="true">→</span></span>
+                        <span class="project-tile-cta">查看项目 <svg class="arrow chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4.5 7.5 7.5L9 19.5" /></svg></span>
                       </div>
                     </a>
 
@@ -163,7 +163,7 @@
                         <p class="project-tile-desc">
                           一台基于 STM32F407 的寻迹小车：8 路灰度传感器负责找线，PID 输出驱动左右轮差速，MPU6050 的 Yaw 负责直线段的航向保持。
                         </p>
-                        <span class="project-tile-cta">查看项目 <span class="arrow" aria-hidden="true">→</span></span>
+                        <span class="project-tile-cta">查看项目 <svg class="arrow chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4.5 7.5 7.5L9 19.5" /></svg></span>
                       </div>
                     </a>
                   </div>
@@ -183,36 +183,44 @@
                   <a class="post-card-link" href="posts/car-line-following-pid.html">
                     <div class="post-card-cover">
                       <img alt="" loading="lazy" decoding="async" src="assets/covers/car-line-following-pid.webp" />
+                      <div class="post-card-overlay">
+                        <p class="post-card-desc">在遇到处理离散变量进行控制的场景时，能不能利用PID闭环控制解决？</p>
+                      </div>
                     </div>
                     <h3 class="post-card-title">用质心算法和PID闭环控制解决智能车的循迹问题</h3>
-                    <p class="post-card-desc">在遇到处理离散变量进行控制的场景时，能不能利用PID闭环控制解决？</p>
                   </a>
                 </article>
                 <article class="post-card" data-baked-id="pmxu887r1-nvb0q">
                   <a class="post-card-link" href="posts/state-machine.html">
                     <div class="post-card-cover">
                       <img alt="" loading="lazy" decoding="async" src="assets/covers/state-machine.webp" />
+                      <div class="post-card-overlay">
+                        <p class="post-card-desc">状态机是一种记录系统当前状态，并用转换规则规定系统在各种输入下如何变化的模型。</p>
+                      </div>
                     </div>
                     <h3 class="post-card-title">解决复杂控制逻辑的一种方法：状态机</h3>
-                    <p class="post-card-desc">状态机是一种记录系统当前状态，并用转换规则规定系统在各种输入下如何变化的模型。</p>
                   </a>
                 </article>
                 <article class="post-card" data-baked-id="pmxttm16p-27wgk">
                   <a class="post-card-link" href="posts/three-led-timer.html">
                     <div class="post-card-cover">
                       <img alt="" loading="lazy" decoding="async" src="assets/covers/three-led-timer.webp" />
+                      <div class="post-card-overlay">
+                        <p class="post-card-desc">实现功能：点亮三个 LED，分别以 200 ms、300 ms、500 ms 为间隔翻转电平，实现闪烁。</p>
+                      </div>
                     </div>
                     <h3 class="post-card-title">三颗LED需要不同闪烁频率怎么办？用定时器</h3>
-                    <p class="post-card-desc">实现功能：点亮三个 LED，分别以 200 ms、300 ms、500 ms 为间隔翻转电平，实现闪烁。</p>
                   </a>
                 </article>
                 <article class="post-card" data-baked-id="pmxtsmkk3-royhn">
                   <a class="post-card-link" href="posts/flowing-led-state-machine.html">
                     <div class="post-card-cover">
                       <img alt="" loading="lazy" decoding="async" src="assets/covers/flowing-led-state-machine.webp" />
+                      <div class="post-card-overlay">
+                        <p class="post-card-desc">这是一次基于STM32单片机程序的练习，包含了我对所学内容的一些个人见解。</p>
+                      </div>
                     </div>
                     <h3 class="post-card-title">通过状态机和定时器控制流水灯</h3>
-                    <p class="post-card-desc">这是一次基于STM32单片机程序的练习，包含了我对所学内容的一些个人见解。</p>
                   </a>
                 </article>
               </div>
@@ -238,8 +246,8 @@
       <header class="reader-header">
         <div class="reader-header-inner">
           <button class="reader-back-btn" id="reader-back-btn" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m15 18-6-6 6-6" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 4.5-7.5 7.5L15 19.5" />
             </svg>
             <span>返回</span>
           </button>
@@ -322,7 +330,7 @@
 
     <div class="np-toast" id="home-toast" role="status" aria-live="polite"></div>
 
-    <script src="assets/main.js?v=20261224b"></script>
-    <script src="assets/home-app.js?v=20261224b"></script>
+    <script src="assets/main.js?v=20261224c"></script>
+    <script src="assets/home-app.js?v=20261224c"></script>
   </body>
 </html>

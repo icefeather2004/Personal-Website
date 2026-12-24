@@ -614,11 +614,15 @@
 
       const cta = document.createElement("span");
       cta.className = "project-tile-cta";
-      cta.appendChild(document.createTextNode("查看项目 "));
-      const arrow = document.createElement("span");
-      arrow.className = "arrow";
-      arrow.setAttribute("aria-hidden", "true");
-      arrow.textContent = "→";
+      cta.appendChild(document.createTextNode("查看项目"));
+      const arrow = createSvg("0 0 24 24", "arrow chevron-icon", (svg) => {
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "3.2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(svgEl("path", { d: "m9 4.5 7.5 7.5L9 19.5" }));
+      });
       cta.appendChild(arrow);
       overlay.appendChild(cta);
 
