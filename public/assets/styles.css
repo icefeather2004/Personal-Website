@@ -1604,8 +1604,8 @@ html[data-theme="dark"]
 
 .work-layout {
   display: grid;
-  grid-template-columns: clamp(180px, 18vw, 220px) minmax(0, 1fr);
-  gap: clamp(24px, 3.5vw, 48px);
+  grid-template-columns: clamp(164px, 15vw, 192px) minmax(0, 1fr);
+  gap: clamp(20px, 2.8vw, 36px);
   align-items: start;
 }
 
@@ -1930,7 +1930,7 @@ html[data-theme="dark"]
 .work-carousel {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 24px;
 }
@@ -2346,12 +2346,12 @@ html[data-theme="dark"]
 
 .home-shell {
   display: grid;
-  grid-template-columns: clamp(240px, 21vw, 280px) minmax(0, 1fr);
-  gap: clamp(32px, 4.5vw, 72px);
+  grid-template-columns: clamp(210px, 18vw, 240px) minmax(0, 1fr);
+  gap: clamp(28px, 3.6vw, 56px);
   align-items: start;
   width: min(100% - 64px, 1360px);
   margin-inline: auto;
-  padding: 56px 0 96px;
+  padding: 52px 0 96px;
 }
 
 .home-sidebar {
@@ -2387,11 +2387,12 @@ html[data-theme="dark"]
 }
 
 .home-intro {
-  max-width: 30em;
+  max-width: 24em;
   margin: 0 0 22px;
   color: var(--text-secondary);
-  font-size: 15px;
-  line-height: 1.8;
+  font-size: 14.5px;
+  line-height: 1.75;
+  text-wrap: pretty;
 }
 
 .home-actions {
@@ -2485,8 +2486,8 @@ html[data-theme="dark"]
 }
 
 .home-content .work-section {
-  padding-top: clamp(20px, 2.4vw, 32px);
-  padding-bottom: clamp(120px, 16vh, 196px);
+  padding-top: 0;
+  padding-bottom: clamp(160px, 22vh, 240px);
   border-top: 0;
 }
 
