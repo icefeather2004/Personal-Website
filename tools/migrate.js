@@ -224,7 +224,15 @@ export async function runMigration({
     { publicDir, baseHtmlDir: publicDir, uploadsDir }
   );
 
-  const socialLinks = extractSocialLinks(indexHtml);
+  const parsedSocialLinks = extractSocialLinks(indexHtml);
+  const socialLinks = parsedSocialLinks.length
+    ? parsedSocialLinks
+    : [
+        { label: "YouTube", url: "https://www.youtube.com/@%E7%BE%BD2004", icon: "youtube" },
+        { label: "GitHub", url: "https://github.com/icefeather2004", icon: "github" },
+        { label: "Bilibili", url: "https://space.bilibili.com/442436849", icon: "bilibili" },
+        { label: "Email", url: "mailto:icefeather2004@gmail.com", icon: "email" },
+      ];
   const githubSocial = socialLinks.find((l) => l.icon === "github");
   const emailFromMailto = socialLinks
     .find((l) => l.url.toLowerCase().startsWith("mailto:"))

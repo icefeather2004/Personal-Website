@@ -1197,6 +1197,56 @@
   // =========================================================================
   // 7. Data loading + SSE real-time updates + visibility/45s fallback
   // =========================================================================
+  const CONTENT_CACHE_KEY = "fl:content-cache:v1";
+
+  function readCachedContent() {
+    try {
+      const raw = localStorage.getItem(CONTENT_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeCachedContent(payload, etag) {
+    try {
+      localStorage.setItem(
+        CONTENT_CACHE_KEY,
+        JSON.stringify({
+          etag: etag || "",
+          version: Number(payload.version || 0),
+          profile: payload.profile || null,
+          works: Array.isArray(payload.works) ? payload.works : []
+        })
+      );
+    } catch {}
+  }
+
+  function applyContentPayload(payload, etag, preserveReaderScroll) {
+    const incomingVersion = Number(payload.version || 0);
+    const changed =
+      !state.loaded ||
+      incomingVersion !== state.version ||
+      JSON.stringify(payload.works) !== JSON.stringify(state.works) ||
+      JSON.stringify(payload.profile) !== JSON.stringify(state.profile);
+
+    state.etag = etag || "";
+    state.version = incomingVersion;
+    state.profile = payload.profile || null;
+    state.works = Array.isArray(payload.works) ? payload.works : [];
+    state.loaded = true;
+
+    if (changed) {
+      renderProfile(state.profile);
+      renderWorks(state.works);
+      if (state.route) {
+        renderReaderContent(preserveReaderScroll);
+      }
+    }
+  }
+
   async function fetchContent(force) {
     if (state.fetching && !force) return;
     state.fetching = true;
@@ -1220,28 +1270,10 @@
       const payload = await res.json();
       if (!payload || typeof payload !== "object") return;
 
-      const incomingVersion = Number(payload.version || 0);
-      const changed =
-        !state.loaded ||
-        incomingVersion !== state.version ||
-        JSON.stringify(payload.works) !== JSON.stringify(state.works) ||
-        JSON.stringify(payload.profile) !== JSON.stringify(state.profile);
-
-      state.etag = etag;
-      state.version = incomingVersion;
-      state.profile = payload.profile || null;
-      state.works = Array.isArray(payload.works) ? payload.works : [];
-      state.loaded = true;
-
-      if (changed) {
-        renderProfile(state.profile);
-        renderWorks(state.works);
-        if (state.route) {
-          renderReaderContent(true);
-        }
-      }
+      writeCachedContent(payload, etag);
+      applyContentPayload(payload, etag, true);
     } catch {
-      // Offline or static file preview: keep static HTML shell gracefully
+      // Offline or static file preview: keep cached snapshot if available
     } finally {
       state.fetching = false;
     }
@@ -1318,10 +1350,14 @@
     }
   });
 
-  // Boot
+  // Boot: hydrate synchronously from last cached snapshot (zero flash), then revalidate
   syncRouteFromLocation();
-  fetchContent(true).then(() => {
-    if (state.route) {
+  const cachedSnapshot = readCachedContent();
+  if (cachedSnapshot) {
+    applyContentPayload(cachedSnapshot, cachedSnapshot.etag, false);
+  }
+  fetchContent(!cachedSnapshot).then(() => {
+    if (state.route && !cachedSnapshot) {
       renderReaderContent(false);
     }
   });

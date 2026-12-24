@@ -11,8 +11,8 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="icon" id="site-favicon" href="/api/favicon" type="image/png" />
-    <script src="assets/theme-init.js?v=20261224i"></script>
-    <link rel="stylesheet" href="assets/styles.css?v=20261224i" />
+    <script src="assets/theme-init.js?v=20261224j"></script>
+    <link rel="stylesheet" href="assets/styles.css?v=20261224j" />
   </head>
   <body class="page-home">
     <a class="skip-link" href="#main">跳到主要内容</a>
@@ -20,68 +20,22 @@
     <main id="main">
       <div class="home-shell">
         <aside class="home-sidebar">
-          <a class="home-avatar brand-avatar has-image" id="home-avatar-link" href="#about" aria-label="关于我">
-            <span class="brand-avatar-initial" id="brand-avatar-initial" aria-hidden="true">Y</span>
-            <img class="brand-avatar-img" id="brand-avatar" src="assets/avatar.webp" alt="" decoding="async" />
+          <a class="home-avatar brand-avatar" id="home-avatar-link" href="#about" aria-label="关于我">
+            <span class="brand-avatar-initial" id="brand-avatar-initial" aria-hidden="true"></span>
+            <img class="brand-avatar-img" id="brand-avatar" alt="" decoding="async" />
           </a>
 
-          <h1 class="home-name" id="home-name">Yihan</h1>
-          <p class="home-role" id="home-role">嵌入式爱好者</p>
+          <h1 class="home-name" id="home-name"></h1>
+          <p class="home-role" id="home-role" hidden></p>
           <p class="home-headline" id="home-headline" hidden></p>
-          <p class="home-intro" id="home-lede">
-            我是 yihan，我喜欢有趣的电子DIY，相比理论，我更喜欢动手将想法变成现实。
-          </p>
+          <p class="home-intro" id="home-lede"></p>
 
           <div class="home-actions">
             <a class="btn btn-ghost home-more" id="home-about-btn" href="#about">查看完整介绍</a>
           </div>
 
           <nav class="home-nav" aria-label="主导航">
-            <div class="home-social" id="home-social" aria-label="社交主页">
-              <a
-                class="home-social-link"
-                href="https://www.youtube.com/@%E7%BE%BD2004"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg class="social-icon icon-youtube" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="2.2" y="5" width="19.6" height="14" rx="4.3" fill="currentColor" />
-                  <path d="M10 8.9v6.2l5.4-3.1L10 8.9Z" fill="#fff" />
-                </svg>
-                <span>YouTube</span>
-              </a>
-              <a
-                class="home-social-link"
-                href="https://github.com/icefeather2004"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg class="social-icon icon-github" viewBox="0 0 16 16" aria-hidden="true">
-                  <path fill="currentColor" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-                </svg>
-                <span>GitHub</span>
-              </a>
-              <a
-                class="home-social-link"
-                href="https://space.bilibili.com/442436849"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg class="social-icon icon-bilibili" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7.4 2.3 10 5.2M16.6 2.3 14 5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-                  <rect x="2.5" y="5.2" width="19" height="14.4" rx="4.8" fill="currentColor" />
-                  <path d="M8.6 9.9c.9 0 1.6.7 1.6 1.6v1.1c0 .9-.7 1.6-1.6 1.6s-1.6-.7-1.6-1.6v-1.1c0-.9.7-1.6 1.6-1.6Zm6.8 0c.9 0 1.6.7 1.6 1.6v1.1c0 .9-.7 1.6-1.6 1.6s-1.6-.7-1.6-1.6v-1.1c0-.9.7-1.6 1.6-1.6Z" fill="#fff" />
-                </svg>
-                <span>Bilibili</span>
-              </a>
-              <a class="home-social-link" href="mailto:icefeather2004@gmail.com">
-                <svg class="social-icon icon-email" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="2.5" y="5" width="19" height="14" rx="3.2" fill="currentColor" />
-                  <path d="M4.6 7.6 12 13.2l7.4-5.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>Email</span>
-              </a>
-            </div>
+            <div class="home-social" id="home-social" aria-label="社交主页"></div>
             <button
               class="theme-toggle"
               type="button"
@@ -107,18 +61,7 @@
               <div class="work-layout">
                 <aside class="work-index reveal" aria-label="作品目录">
                   <h2 class="work-title">作品</h2>
-                  <ol class="work-index-list" id="work-index-list">
-                    <li>
-                      <a class="is-active" href="#work/reuleaux-triangle" data-work-index="0" aria-current="true">
-                        <span class="work-index-name">自平衡莱洛三角形</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a href="#work/car3" data-work-index="1">
-                        <span class="work-index-name">2024年电赛H题</span>
-                      </a>
-                    </li>
-                  </ol>
+                  <ol class="work-index-list" id="work-index-list"></ol>
                 </aside>
 
                 <div class="work-carousel-wrap reveal">
@@ -127,46 +70,7 @@
                     id="work-carousel"
                     role="region"
                     aria-label="作品图片"
-                  >
-                    <a
-                      class="project-tile has-cover"
-                      href="#work/reuleaux-triangle"
-                      data-slug="reuleaux-triangle"
-                    >
-                      <img class="project-tile-img" src="assets/cover-reuleaux-triangle.webp" alt="" decoding="async" />
-                      <div class="project-tile-overlay">
-                        <h3>自平衡莱洛三角形</h3>
-                        <p class="project-tile-desc">
-                          一个会自己保持平衡的莱洛三角形。用一块 STM32、一个惯性传感器和一只动量轮，通过Kalman互补滤波和串级PID将“保持平衡”解耦成可调节的参数。
-                        </p>
-                        <span class="project-tile-cta">查看项目 <svg class="arrow chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4.5 7.5 7.5L9 19.5" /></svg></span>
-                      </div>
-                    </a>
-
-                    <a
-                      class="project-tile"
-                      href="#work/car3"
-                      data-slug="car3"
-                    >
-                      <div class="project-tile-art" aria-hidden="true">
-                        <svg viewBox="0 0 960 640" fill="none" preserveAspectRatio="xMidYMid slice">
-                          <rect width="960" height="640" fill="#0a0a0c" />
-                          <circle cx="480" cy="320" r="200" stroke="rgba(255,255,255,0.15)" stroke-width="1.2" stroke-dasharray="2 10" />
-                          <path d="M80 160H880" stroke="rgba(255,255,255,0.55)" stroke-width="12" stroke-linecap="round" />
-                          <path d="M80 160H880" stroke="rgba(77,148,255,0.45)" stroke-width="2" stroke-linecap="round" />
-                          <circle cx="480" cy="160" r="4" fill="#4d94ff" />
-                          <rect x="412" y="232" width="136" height="220" rx="38" stroke="#ffffff" stroke-width="4" />
-                        </svg>
-                      </div>
-                      <div class="project-tile-overlay">
-                        <h3>2024年电赛H题</h3>
-                        <p class="project-tile-desc">
-                          一台基于 STM32F407 的寻迹小车：8 路灰度传感器负责找线，PID 输出驱动左右轮差速，MPU6050 的 Yaw 负责直线段的航向保持。
-                        </p>
-                        <span class="project-tile-cta">查看项目 <svg class="arrow chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4.5 7.5 7.5L9 19.5" /></svg></span>
-                      </div>
-                    </a>
-                  </div>
+                  ></div>
                 </div>
               </div>
             </div>
@@ -330,7 +234,7 @@
 
     <div class="np-toast" id="home-toast" role="status" aria-live="polite"></div>
 
-    <script src="assets/main.js?v=20261224d"></script>
-    <script src="assets/home-app.js?v=20261224d"></script>
+    <script src="assets/main.js?v=20261224j"></script>
+    <script src="assets/home-app.js?v=20261224j"></script>
   </body>
 </html>
