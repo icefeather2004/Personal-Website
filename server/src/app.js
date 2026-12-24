@@ -1,14 +1,30 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import Fastify from "fastify";
+import sharp from "sharp";
 import { getContentVersion } from "./db.js";
-import { readContent } from "./content.js";
+import { readContent, readProfile } from "./content.js";
 import { createEventHub } from "./events.js";
 import {
   createAuthService,
   loadPasswordHashFromEnvOrFile,
 } from "./auth.js";
 import { registerAuthAndAdminRoutes } from "./admin.js";
+
+const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_FALLBACK_AVATAR = path.resolve(
+  APP_DIR,
+  "..",
+  "..",
+  "public",
+  "assets",
+  "avatar.webp"
+);
+const CIRCLE_FAVICON_MASK = Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32" fill="#fff"/></svg>'
+);
 
 const STATIC_MIME = {
   ".html": "text/html; charset=utf-8",
@@ -116,6 +132,67 @@ export function buildApp({
   app.addHook("onClose", async () => hub.closeAll());
 
   app.get("/api/health", async () => ({ ok: true }));
+
+  // Dynamic 64x64 circular PNG favicon derived from current profile.avatarUrl
+  let faviconCache = { sourceKey: "", etag: "", png: null };
+  app.get("/api/favicon", async (req, reply) => {
+    const profile = readProfile(db);
+    const avatarUrl =
+      profile && typeof profile.avatarUrl === "string"
+        ? profile.avatarUrl.trim()
+        : "";
+
+    let sourcePath = "";
+    if (avatarUrl.startsWith("/uploads/") && resolvedUploadsDir) {
+      const file = avatarUrl.slice("/uploads/".length);
+      if (SAFE_UPLOAD_FILE_RE.test(file)) {
+        const abs = path.resolve(resolvedUploadsDir, file);
+        const root = path.resolve(resolvedUploadsDir);
+        if (abs.startsWith(root + path.sep) && fs.existsSync(abs)) {
+          sourcePath = abs;
+        }
+      }
+    }
+
+    if (!sourcePath && fs.existsSync(DEFAULT_FALLBACK_AVATAR)) {
+      sourcePath = DEFAULT_FALLBACK_AVATAR;
+    }
+
+    if (!sourcePath) {
+      return reply.code(404).send({ error: "not_found" });
+    }
+
+    const stat = fs.statSync(sourcePath);
+    const sourceKey = `${sourcePath}:${stat.size}:${Math.trunc(stat.mtimeMs)}`;
+    if (faviconCache.sourceKey !== sourceKey || !faviconCache.png) {
+      const png = await sharp(sourcePath)
+        .rotate()
+        .resize(64, 64, { fit: "cover", position: "centre" })
+        .ensureAlpha()
+        .composite([{ input: CIRCLE_FAVICON_MASK, blend: "dest-in" }])
+        .png({ compressionLevel: 9 })
+        .toBuffer();
+      const hash = crypto
+        .createHash("sha256")
+        .update(png)
+        .digest("hex")
+        .slice(0, 16);
+      faviconCache = {
+        sourceKey,
+        etag: `"fav-${hash}"`,
+        png,
+      };
+    }
+
+    reply.header("Cache-Control", "no-cache");
+    reply.header("ETag", faviconCache.etag);
+    reply.header("X-Content-Type-Options", "nosniff");
+    if (req.headers["if-none-match"] === faviconCache.etag) {
+      return reply.code(304).send();
+    }
+    reply.type("image/png");
+    return faviconCache.png;
+  });
 
   app.get("/api/content", async (req, reply) => {
     const content = readContent(db);

@@ -1089,6 +1089,27 @@
     }
   });
 
+  let lastFaviconKey = "";
+  function syncFavicon(avatarUrl, version) {
+    const key = `${avatarUrl || "default"}@${version || 0}`;
+    if (key === lastFaviconKey) return;
+    lastFaviconKey = key;
+    const nextHref = `/api/favicon?v=${encodeURIComponent(key)}`;
+    const oldLink =
+      document.getElementById("site-favicon") ||
+      document.querySelector('link[rel~="icon"]');
+    const link = document.createElement("link");
+    link.id = "site-favicon";
+    link.rel = "icon";
+    link.type = "image/png";
+    link.href = nextHref;
+    if (oldLink && oldLink.parentNode) {
+      oldLink.parentNode.replaceChild(link, oldLink);
+    } else if (document.head) {
+      document.head.appendChild(link);
+    }
+  }
+
   // Profile form populate & save
   function populateProfileForm(p) {
     const prof = p || {};
@@ -1100,6 +1121,7 @@
     el.profileGithub.value = prof.github || "";
 
     state.profileAvatarUrl = prof.avatarUrl || "";
+    syncFavicon(state.profileAvatarUrl, state.version);
     setMediaPreview(
       el.profileAvatarPreview,
       el.profileAvatarEmpty,
@@ -1183,6 +1205,7 @@
       state.version = Number(res.data.version || state.version + 1);
       state.profile = res.data.profile;
       populateProfileForm(state.profile);
+      syncFavicon(state.profileAvatarUrl, state.version);
       el.conflictBanner.hidden = true;
       setSyncState(`已同步 v${state.version}`, "ok");
       showToast("站点资料已同步");

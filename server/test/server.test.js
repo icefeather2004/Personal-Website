@@ -603,3 +603,85 @@ test("public HTML pages comply with strict CSP and admin.html carries noindex", 
     assert.equal(r.statusCode, 200, `expected 200 for ${oldUrl}`);
   }
 });
+
+test("GET /api/favicon returns 64x64 circular PNG and updates when avatar changes", async (t) => {
+  const tmpDir = makeTempDir();
+  const uploadsDir = path.join(tmpDir, "uploads");
+  fs.mkdirSync(uploadsDir, { recursive: true });
+  const db = openDb(path.join(tmpDir, "site.db"));
+  const passwordHash = await hashPassword(TEST_PASSWORD);
+  const app = buildApp({
+    db,
+    dataDir: tmpDir,
+    uploadsDir,
+    passwordHash,
+    allowLocalhostOrigin: true,
+  });
+
+  t.after(async () => {
+    await app.close();
+    db.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  // 1. Default fallback avatar -> 64x64 PNG + ETag/304
+  const defaultRes = await app.inject({ method: "GET", url: "/api/favicon" });
+  assert.equal(defaultRes.statusCode, 200);
+  assert.equal(defaultRes.headers["content-type"], "image/png");
+  const etag1 = String(defaultRes.headers["etag"]);
+  assert.match(etag1, /^"fav-[0-9a-f]{16}"$/);
+  const meta1 = await sharp(defaultRes.rawPayload).metadata();
+  assert.equal(meta1.format, "png");
+  assert.equal(meta1.width, 64);
+  assert.equal(meta1.height, 64);
+
+  const notMod = await app.inject({
+    method: "GET",
+    url: "/api/favicon",
+    headers: { "if-none-match": etag1 },
+  });
+  assert.equal(notMod.statusCode, 304);
+
+  // 2. Replace profile avatarUrl with a new uploaded WebP -> favicon ETag changes
+  const newAvatarFile = "avatar-new-test.webp";
+  await sharp({
+    create: { width: 120, height: 120, channels: 3, background: { r: 10, g: 120, b: 255 } },
+  })
+    .webp()
+    .toFile(path.join(uploadsDir, newAvatarFile));
+
+  const loginRes = await app.inject({
+    method: "POST",
+    url: "/api/auth/login",
+    headers: { origin: ORIGIN, "content-type": "application/json" },
+    payload: JSON.stringify({ password: TEST_PASSWORD }),
+  });
+  const cookie = extractCookiePair(loginRes.headers["set-cookie"]);
+  const { csrfToken } = loginRes.json();
+
+  const saveRes = await app.inject({
+    method: "PUT",
+    url: "/api/admin/profile",
+    headers: {
+      origin: ORIGIN,
+      cookie,
+      "x-csrf-token": csrfToken,
+      "content-type": "application/json",
+    },
+    payload: JSON.stringify({
+      baseUpdatedAt: null,
+      name: "Yihan",
+      avatarUrl: `/uploads/${newAvatarFile}`,
+    }),
+  });
+  assert.equal(saveRes.statusCode, 200);
+
+  const updatedRes = await app.inject({ method: "GET", url: "/api/favicon" });
+  assert.equal(updatedRes.statusCode, 200);
+  const etag2 = String(updatedRes.headers["etag"]);
+  assert.notEqual(etag2, etag1, "favicon ETag must update when avatar changes");
+  const meta2 = await sharp(updatedRes.rawPayload).metadata();
+  assert.equal(meta2.format, "png");
+  assert.equal(meta2.width, 64);
+  assert.equal(meta2.height, 64);
+});

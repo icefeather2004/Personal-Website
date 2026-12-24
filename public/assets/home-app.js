@@ -429,6 +429,28 @@
     }, 2200);
   }
 
+  let lastFaviconKey = "";
+  function syncFavicon(avatarUrl, version) {
+    if (window.location.protocol === "file:") return;
+    const key = `${avatarUrl || "default"}@${version || 0}`;
+    if (key === lastFaviconKey) return;
+    lastFaviconKey = key;
+    const nextHref = `/api/favicon?v=${encodeURIComponent(key)}`;
+    const oldLink =
+      document.getElementById("site-favicon") ||
+      document.querySelector('link[rel~="icon"]');
+    const link = document.createElement("link");
+    link.id = "site-favicon";
+    link.rel = "icon";
+    link.type = "image/png";
+    link.href = nextHref;
+    if (oldLink && oldLink.parentNode) {
+      oldLink.parentNode.replaceChild(link, oldLink);
+    } else if (document.head) {
+      document.head.appendChild(link);
+    }
+  }
+
   // =========================================================================
   // 5. Render sidebar profile & works carousel
   // =========================================================================
@@ -447,6 +469,7 @@
       dom.avatarImg.removeAttribute("src");
       dom.avatarLink.classList.remove("has-image");
     }
+    syncFavicon(avatarUrl, state.version);
 
     dom.role.textContent = profile.role || "";
     dom.role.hidden = !profile.role;
