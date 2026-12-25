@@ -2005,7 +2005,7 @@ html[data-theme="dark"]
   }
 
   .home-content .home-posts {
-    padding-top: 48px;
+    padding-top: 0;
   }
 
   .work-carousel {
@@ -2533,18 +2533,18 @@ html[data-theme="dark"]
 /* ---------- Home: posts section ---------- */
 
 .home-content .home-posts {
-  padding-top: clamp(56px, 6.5vw, 92px);
+  padding-top: 0;
   padding-bottom: clamp(56px, 7vw, 88px);
   border-top: 1px solid var(--line);
 }
 
 .posts-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin: 0 0 28px;
-  padding-bottom: 16px;
+  padding-block: clamp(24px, 3vw, 34px);
   border-bottom: 1px solid var(--line);
 }
 
