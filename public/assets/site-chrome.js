@@ -67,9 +67,15 @@
       avatarSrc = avRec.dataUrl;
     }
 
+    var ICON_LINK =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />' +
+      '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />' +
+      "</svg>";
+
     el.innerHTML =
-      '<div class="container header-inner">' +
-      '<a class="np-back-link" href="' +
+      '<div class="reader-header-inner">' +
+      '<a class="reader-back-btn" href="' +
       esc(back) +
       '" aria-label="' +
       esc(backLabel) +
@@ -77,30 +83,45 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="m15 4.5-7.5 7.5L15 19.5" />' +
       "</svg>" +
-      '<span class="np-crumb-current"' +
+      "<span>返回</span>" +
+      "</a>" +
+      '<span class="reader-crumb np-crumb-current"' +
       idAttr +
       ">" +
       esc(crumb) +
       "</span>" +
-      "</a>" +
-      '<div class="header-side">' +
-      '<a class="brand" href="' +
-      esc(home) +
-      '" aria-label="Yihan 首页">' +
-      '<span class="brand-avatar has-image" aria-hidden="true">' +
-      '<span class="brand-avatar-initial">Y</span>' +
-      '<img class="brand-avatar-img" id="brand-avatar" src="' +
-      esc(avatarSrc) +
-      '" alt="" decoding="async" />' +
-      "</span>" +
-      '<span class="brand-name">Yihan</span>' +
-      "</a>" +
+      '<div class="reader-header-actions">' +
+      '<button class="reader-action-btn" type="button" data-copy-link title="复制当前页面链接">' +
+      ICON_LINK +
+      '<span class="reader-action-label">复制链接</span>' +
+      "</button>" +
       '<button class="theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式">' +
       ICON_MOON +
       ICON_SUN +
       "</button>" +
       "</div>" +
       "</div>";
+
+    var copyBtn = el.querySelector("[data-copy-link]");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        var label = copyBtn.querySelector(".reader-action-label");
+        var url = window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(url)
+            .then(function () {
+              if (label) {
+                label.textContent = "已复制";
+                setTimeout(function () {
+                  label.textContent = "复制链接";
+                }, 1800);
+              }
+            })
+            .catch(function () {});
+        }
+      });
+    }
     el.setAttribute("data-rendered", "true");
   }
 
