@@ -4,10 +4,12 @@ import {
   exportAllData,
   parseJson,
   readProfile,
+  rowToPost,
   rowToWork,
 } from "./content.js";
 import {
   ValidationError,
+  normalizePost,
   normalizeProfile,
   normalizeWork,
 } from "./sanitize.js";
@@ -417,6 +419,191 @@ export function registerAuthAndAdminRoutes(
       return reply.code(409).send({
         error: "conflict",
         message: "该作品已在其他窗口修改，请刷新后重试",
+        current: outcome.current,
+      });
+    }
+    hub.broadcast({ type: "content-updated", version: outcome.version });
+    return { ok: true, version: outcome.version };
+  });
+
+  /* ---------- Posts CRUD ---------- */
+
+  const createPostTx = db.transaction((body) => {
+    const normalized = normalizePost(body);
+    const duplicate = db
+      .prepare("SELECT id FROM posts WHERE slug = ?")
+      .get(normalized.slug);
+    if (duplicate) {
+      throw new ValidationError("该帖子标识 (slug) 已被占用", "slug");
+    }
+
+    let sortOrder = normalized.sortOrder;
+    if (
+      body.sortOrder === undefined ||
+      body.sortOrder === null ||
+      body.sortOrder === ""
+    ) {
+      const minRow = db
+        .prepare("SELECT COALESCE(MIN(sort_order), 1) AS minOrder FROM posts")
+        .get();
+      sortOrder = Number(minRow?.minOrder ?? 1) - 1;
+    }
+
+    const id = `p_${crypto.randomBytes(8).toString("hex")}`;
+    const nowIso = new Date().toISOString();
+    const dataJson = JSON.stringify(normalized.data);
+
+    db.prepare(
+      `INSERT INTO posts (id, slug, title, sort_order, data, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    ).run(id, normalized.slug, normalized.title, sortOrder, dataJson, nowIso, nowIso);
+
+    const version = bumpContentVersion(db);
+    const row = db
+      .prepare(
+        "SELECT id, slug, title, sort_order, data, created_at, updated_at FROM posts WHERE id = ?"
+      )
+      .get(id);
+    return { version, post: rowToPost(row) };
+  });
+
+  app.post("/api/admin/posts", async (req, reply) => {
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const result = createPostTx(body);
+    hub.broadcast({ type: "content-updated", version: result.version });
+    return reply.code(201).send(result);
+  });
+
+  const updatePostTx = db.transaction((id, body) => {
+    const existing = db
+      .prepare(
+        "SELECT id, slug, title, sort_order, data, created_at, updated_at FROM posts WHERE id = ?"
+      )
+      .get(id);
+    if (!existing) {
+      return { notFound: true };
+    }
+
+    if (!body.baseUpdatedAt || body.baseUpdatedAt !== existing.updated_at) {
+      return { conflict: true, current: rowToPost(existing) };
+    }
+
+    const mergedInput = {
+      ...body,
+      sortOrder:
+        body.sortOrder !== undefined &&
+        body.sortOrder !== null &&
+        body.sortOrder !== ""
+          ? body.sortOrder
+          : existing.sort_order,
+    };
+    const normalized = normalizePost(mergedInput);
+
+    const slugClash = db
+      .prepare("SELECT id FROM posts WHERE slug = ? AND id != ?")
+      .get(normalized.slug, id);
+    if (slugClash) {
+      throw new ValidationError("该帖子标识 (slug) 已被其他帖子占用", "slug");
+    }
+
+    const updatedAt = monotonicIso(existing.updated_at);
+    recordRevision(
+      db,
+      "post",
+      id,
+      JSON.stringify(rowToPost(existing)),
+      updatedAt
+    );
+
+    db.prepare(
+      `UPDATE posts
+       SET slug = ?, title = ?, sort_order = ?, data = ?, updated_at = ?
+       WHERE id = ?`
+    ).run(
+      normalized.slug,
+      normalized.title,
+      normalized.sortOrder,
+      JSON.stringify(normalized.data),
+      updatedAt,
+      id
+    );
+
+    const version = bumpContentVersion(db);
+    const updatedRow = db
+      .prepare(
+        "SELECT id, slug, title, sort_order, data, created_at, updated_at FROM posts WHERE id = ?"
+      )
+      .get(id);
+
+    return {
+      version,
+      post: rowToPost(updatedRow),
+    };
+  });
+
+  app.put("/api/admin/posts/:id", async (req, reply) => {
+    const id = String(req.params.id || "").trim();
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const outcome = updatePostTx(id, body);
+    if (outcome.notFound) {
+      return reply.code(404).send({ error: "not_found", message: "帖子不存在" });
+    }
+    if (outcome.conflict) {
+      return reply.code(409).send({
+        error: "conflict",
+        message: "该帖子已在其他窗口修改，请刷新后重试",
+        current: outcome.current,
+      });
+    }
+    hub.broadcast({ type: "content-updated", version: outcome.version });
+    return {
+      version: outcome.version,
+      post: outcome.post,
+    };
+  });
+
+  const deletePostTx = db.transaction((id, body) => {
+    const existing = db
+      .prepare(
+        "SELECT id, slug, title, sort_order, data, created_at, updated_at FROM posts WHERE id = ?"
+      )
+      .get(id);
+    if (!existing) {
+      return { notFound: true };
+    }
+
+    if (
+      body &&
+      typeof body.baseUpdatedAt === "string" &&
+      body.baseUpdatedAt &&
+      body.baseUpdatedAt !== existing.updated_at
+    ) {
+      return { conflict: true, current: rowToPost(existing) };
+    }
+
+    recordRevision(
+      db,
+      "post",
+      id,
+      JSON.stringify(rowToPost(existing)),
+      new Date().toISOString()
+    );
+    db.prepare("DELETE FROM posts WHERE id = ?").run(id);
+    const version = bumpContentVersion(db);
+    return { version };
+  });
+
+  app.delete("/api/admin/posts/:id", async (req, reply) => {
+    const id = String(req.params.id || "").trim();
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const outcome = deletePostTx(id, body);
+    if (outcome.notFound) {
+      return reply.code(404).send({ error: "not_found", message: "帖子不存在" });
+    }
+    if (outcome.conflict) {
+      return reply.code(409).send({
+        error: "conflict",
+        message: "该帖子已在其他窗口修改，请刷新后重试",
         current: outcome.current,
       });
     }

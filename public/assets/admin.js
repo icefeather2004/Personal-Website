@@ -45,8 +45,12 @@
     version: 0,
     profile: null,
     works: [],
+    posts: [],
     selectedWorkId: null, // null means creating a new work
+    selectedPostId: null, // null means creating a new post
+    pendingDeleteKind: null, // 'work' | 'post'
     workCoverUrl: "",
+    postCoverUrl: "",
     profileAvatarUrl: "",
     profileCoverUrl: "",
     activeUploads: 0,
@@ -65,8 +69,10 @@
     exportBtn: document.getElementById("admin-export-btn"),
     logoutBtn: document.getElementById("admin-logout-btn"),
     tabWorks: document.getElementById("tab-btn-works"),
+    tabPosts: document.getElementById("tab-btn-posts"),
     tabProfile: document.getElementById("tab-btn-profile"),
     panelWorks: document.getElementById("panel-works"),
+    panelPosts: document.getElementById("panel-posts"),
     panelProfile: document.getElementById("panel-profile"),
     conflictBanner: document.getElementById("admin-conflict-banner"),
     conflictMsg: document.getElementById("admin-conflict-msg"),
@@ -103,6 +109,30 @@
     workLinksList: document.getElementById("work-links-list"),
     workBodyEditor: document.getElementById("work-body-editor"),
     workBodySource: document.getElementById("work-body-source"),
+    // Posts
+    postList: document.getElementById("admin-post-list"),
+    postNewBtn: document.getElementById("post-new-btn"),
+    postForm: document.getElementById("post-form"),
+    postHeading: document.getElementById("post-editor-heading"),
+    postMeta: document.getElementById("post-editor-meta"),
+    postPreviewLink: document.getElementById("post-preview-link"),
+    postDeleteBtn: document.getElementById("post-delete-btn"),
+    postSaveBtn: document.getElementById("post-save-btn"),
+    postNotionDrop: document.getElementById("post-notion-drop"),
+    postNotionStatus: document.getElementById("post-notion-status"),
+    postNotionPickBtn: document.getElementById("post-notion-pick-btn"),
+    postNotionFile: document.getElementById("post-notion-file"),
+    postTitle: document.getElementById("post-title-input"),
+    postDate: document.getElementById("post-date-input"),
+    postSummary: document.getElementById("post-summary-input"),
+    postCoverPreview: document.getElementById("post-cover-preview"),
+    postCoverEmpty: document.getElementById("post-cover-empty"),
+    postCoverUploadBtn: document.getElementById("post-cover-upload-btn"),
+    postCoverClearBtn: document.getElementById("post-cover-clear-btn"),
+    postCoverFile: document.getElementById("post-cover-file"),
+    postCoverStatus: document.getElementById("post-cover-status"),
+    postBodyEditor: document.getElementById("post-body-editor"),
+    postBodySource: document.getElementById("post-body-source"),
     // Profile
     profileForm: document.getElementById("profile-form"),
     profileSaveBtn: document.getElementById("profile-save-btn"),
@@ -135,6 +165,8 @@
     aboutBodySource: document.getElementById("about-body-source"),
     // Modal & toast
     deleteModal: document.getElementById("admin-delete-modal"),
+    deleteTitle: document.getElementById("admin-delete-title"),
+    deleteDesc: document.getElementById("admin-delete-desc"),
     deleteCancel: document.getElementById("admin-delete-cancel"),
     deleteConfirm: document.getElementById("admin-delete-confirm"),
     toast: document.getElementById("admin-toast")
@@ -159,6 +191,7 @@
   function updateSaveButtonsLock() {
     const locked = state.activeUploads > 0 || state.saving;
     el.workSaveBtn.disabled = locked;
+    if (el.postSaveBtn) el.postSaveBtn.disabled = locked;
     el.profileSaveBtn.disabled = locked;
     if (state.activeUploads > 0) {
       setSyncState(`正在上传图片 (${state.activeUploads})…`, "busy");
@@ -330,16 +363,22 @@
   });
 
   function switchTab(tabName) {
-    const isWorks = tabName === "works";
-    el.tabWorks.classList.toggle("is-active", isWorks);
-    el.tabWorks.setAttribute("aria-selected", String(isWorks));
-    el.tabProfile.classList.toggle("is-active", !isWorks);
-    el.tabProfile.setAttribute("aria-selected", String(!isWorks));
-    el.panelWorks.hidden = !isWorks;
-    el.panelProfile.hidden = isWorks;
+    const tabs = [
+      { key: "works", btn: el.tabWorks, panel: el.panelWorks },
+      { key: "posts", btn: el.tabPosts, panel: el.panelPosts },
+      { key: "profile", btn: el.tabProfile, panel: el.panelProfile }
+    ];
+    tabs.forEach((t) => {
+      if (!t.btn || !t.panel) return;
+      const active = t.key === tabName;
+      t.btn.classList.toggle("is-active", active);
+      t.btn.setAttribute("aria-selected", String(active));
+      t.panel.hidden = !active;
+    });
   }
 
   el.tabWorks.addEventListener("click", () => switchTab("works"));
+  if (el.tabPosts) el.tabPosts.addEventListener("click", () => switchTab("posts"));
   el.tabProfile.addEventListener("click", () => switchTab("profile"));
 
   // =========================================================================
@@ -495,6 +534,22 @@
     state.workCoverUrl = "";
     setMediaPreview(el.workCoverPreview, el.workCoverEmpty, "");
     el.workCoverStatus.textContent = "封面已移除（保存后生效）";
+  });
+
+  el.postCoverUploadBtn.addEventListener("click", () => el.postCoverFile.click());
+  el.postCoverFile.addEventListener("change", async () => {
+    const file = el.postCoverFile.files && el.postCoverFile.files[0];
+    el.postCoverFile.value = "";
+    const uploaded = await uploadImageFile(file, el.postCoverStatus);
+    if (uploaded && uploaded.url) {
+      state.postCoverUrl = uploaded.url;
+      setMediaPreview(el.postCoverPreview, el.postCoverEmpty, uploaded.url);
+    }
+  });
+  el.postCoverClearBtn.addEventListener("click", () => {
+    state.postCoverUrl = "";
+    setMediaPreview(el.postCoverPreview, el.postCoverEmpty, "");
+    el.postCoverStatus.textContent = "封面已移除（保存后生效）";
   });
 
   el.profileAvatarUploadBtn.addEventListener("click", () => el.profileAvatarFile.click());
@@ -780,6 +835,7 @@
   }
 
   const workRichEditor = setupRichEditor(document.querySelector('[data-editor="work"]'));
+  const postRichEditor = setupRichEditor(document.querySelector('[data-editor="post"]'));
   const aboutRichEditor = setupRichEditor(document.querySelector('[data-editor="about"]'));
 
   // =========================================================================
@@ -817,9 +873,11 @@
     state.version = Number(data.version || 1);
     state.profile = data.profile || null;
     state.works = Array.isArray(data.works) ? data.works : [];
+    state.posts = Array.isArray(data.posts) ? data.posts : [];
 
     populateProfileForm(state.profile);
     renderWorksSidebar();
+    renderPostsSidebar();
 
     if (
       preserveSelection &&
@@ -831,6 +889,18 @@
       selectWork(state.works[0].id);
     } else {
       startNewWork();
+    }
+
+    if (
+      preserveSelection &&
+      state.selectedPostId &&
+      state.posts.some((p) => p.id === state.selectedPostId)
+    ) {
+      selectPost(state.selectedPostId);
+    } else if (state.posts.length > 0) {
+      selectPost(state.posts[0].id);
+    } else {
+      startNewPost();
     }
 
     setSyncState(`已同步 v${state.version}`, "ok");
@@ -932,15 +1002,15 @@
 
   el.workNewBtn.addEventListener("click", startNewWork);
 
-  function generateUniqueSlug(title) {
+  function generateUniqueSlug(title, itemsList, defaultPrefix) {
     const base = String(title || "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 48);
-    const taken = new Set(state.works.map((w) => w.slug));
+    const taken = new Set((itemsList || []).map((w) => w.slug));
     if (base && !taken.has(base)) return base;
-    const prefix = base || "work";
+    const prefix = base || defaultPrefix || "item";
     let candidate = `${prefix}-${Date.now().toString(36).slice(-5)}`;
     let n = 2;
     while (taken.has(candidate)) {
@@ -958,7 +1028,9 @@
       : null;
 
     const title = el.workTitle.value.trim();
-    const slug = existing ? existing.slug : generateUniqueSlug(title);
+    const slug = existing
+      ? existing.slug
+      : generateUniqueSlug(title, state.works, "work");
     const sortOrder = existing
       ? Number(existing.sortOrder ?? 0)
       : state.works.reduce((max, w) => Math.max(max, Number(w.sortOrder ?? 0)), -1) + 1;
@@ -1039,18 +1111,76 @@
     }
   });
 
-  // Delete work modal flow
+  // Delete work / post modal flow
   el.workDeleteBtn.addEventListener("click", () => {
     if (!state.selectedWorkId) return;
+    state.pendingDeleteKind = "work";
+    if (el.deleteTitle) el.deleteTitle.textContent = "确认删除作品？";
+    if (el.deleteDesc) {
+      el.deleteDesc.textContent =
+        "删除后展示页将立即移除该作品（数据库 revisions 中会保留最近快照以便紧急恢复）。";
+    }
+    el.deleteModal.hidden = false;
+  });
+
+  el.postDeleteBtn.addEventListener("click", () => {
+    if (!state.selectedPostId) return;
+    state.pendingDeleteKind = "post";
+    if (el.deleteTitle) el.deleteTitle.textContent = "确认删除帖子？";
+    if (el.deleteDesc) {
+      el.deleteDesc.textContent =
+        "删除后展示页将立即移除该帖子（数据库 revisions 中会保留最近快照以便紧急恢复）。";
+    }
     el.deleteModal.hidden = false;
   });
 
   el.deleteCancel.addEventListener("click", () => {
+    state.pendingDeleteKind = null;
     el.deleteModal.hidden = true;
   });
 
   el.deleteConfirm.addEventListener("click", async () => {
+    const kind = state.pendingDeleteKind;
+    state.pendingDeleteKind = null;
     el.deleteModal.hidden = true;
+
+    if (kind === "post") {
+      const targetPost = state.posts.find((p) => p.id === state.selectedPostId);
+      if (!targetPost) return;
+
+      state.saving = true;
+      updateSaveButtonsLock();
+      setSyncState("正在删除…", "busy");
+      try {
+        const res = await apiJson(`/api/admin/posts/${encodeURIComponent(targetPost.id)}`, {
+          method: "DELETE",
+          body: { baseUpdatedAt: targetPost.updatedAt }
+        });
+        if (res.status === 409) {
+          showConflictBanner(res.data && res.data.message);
+          return;
+        }
+        if (!res.ok) {
+          setSyncState("删除失败", "error");
+          showToast((res.data && res.data.message) || "删除失败");
+          return;
+        }
+        state.version = Number((res.data && res.data.version) || state.version + 1);
+        state.posts = state.posts.filter((p) => p.id !== targetPost.id);
+        if (state.posts.length > 0) {
+          selectPost(state.posts[0].id);
+        } else {
+          startNewPost();
+        }
+        setSyncState(`已同步 v${state.version}`, "ok");
+        showToast("帖子已删除并同步");
+      } finally {
+        state.saving = false;
+        updateSaveButtonsLock();
+      }
+      return;
+    }
+
     const target = state.works.find((w) => w.id === state.selectedWorkId);
     if (!target) return;
 
@@ -1083,6 +1213,246 @@
       }
       setSyncState(`已同步 v${state.version}`, "ok");
       showToast("作品已删除并同步");
+    } finally {
+      state.saving = false;
+      updateSaveButtonsLock();
+    }
+  });
+
+  // =========================================================================
+  // 8B. Posts Sidebar, Form CRUD & Notion .zip / .html One-Click Import
+  // =========================================================================
+  function todayFormatted() {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}.${mm}.${dd}`;
+  }
+
+  function renderPostsSidebar() {
+    if (!el.postList) return;
+    el.postList.replaceChildren();
+    state.posts.forEach((p) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className =
+        p.id === state.selectedPostId
+          ? "admin-work-item-btn is-active"
+          : "admin-work-item-btn";
+
+      const title = document.createElement("span");
+      title.className = "admin-work-item-title";
+      title.textContent = p.title;
+
+      btn.appendChild(title);
+      if (p.publishedAt) {
+        const sub = document.createElement("span");
+        sub.className = "admin-work-item-sub";
+        sub.textContent = p.publishedAt;
+        btn.appendChild(sub);
+      }
+      btn.addEventListener("click", () => selectPost(p.id));
+      li.appendChild(btn);
+      el.postList.appendChild(li);
+    });
+  }
+
+  function selectPost(postId) {
+    const post = state.posts.find((p) => p.id === postId);
+    if (!post) return;
+
+    state.selectedPostId = post.id;
+    renderPostsSidebar();
+
+    el.postHeading.textContent = `编辑帖子：${post.title}`;
+    el.postMeta.textContent = `上次更新：${post.updatedAt ? new Date(post.updatedAt).toLocaleString("zh-CN") : "刚刚"}`;
+    el.postPreviewLink.href = `index.html#post/${encodeURIComponent(post.slug)}`;
+    el.postPreviewLink.hidden = false;
+    el.postDeleteBtn.hidden = false;
+
+    el.postTitle.value = post.title || "";
+    el.postDate.value = post.publishedAt || "";
+    el.postSummary.value = post.summary || "";
+
+    state.postCoverUrl = post.coverUrl || "";
+    setMediaPreview(el.postCoverPreview, el.postCoverEmpty, state.postCoverUrl);
+    el.postCoverStatus.textContent = state.postCoverUrl
+      ? `当前封面：${state.postCoverUrl}`
+      : "尚未设置封面图片";
+    el.postNotionStatus.textContent =
+      "拖入 Notion 压缩包可覆盖导入当前正文，或点左栏“+ 新建帖子”再导入新帖";
+
+    postRichEditor.setHtml(post.bodyHtml || "");
+  }
+
+  function startNewPost() {
+    state.selectedPostId = null;
+    renderPostsSidebar();
+
+    el.postHeading.textContent = "新建帖子";
+    el.postMeta.textContent = "拖入 Notion 导出的 .zip / .html 一键导入，或直接在线撰写";
+    el.postPreviewLink.hidden = true;
+    el.postDeleteBtn.hidden = true;
+
+    el.postTitle.value = "";
+    el.postDate.value = todayFormatted();
+    el.postSummary.value = "";
+
+    state.postCoverUrl = "";
+    setMediaPreview(el.postCoverPreview, el.postCoverEmpty, "");
+    el.postCoverStatus.textContent = "建议比例 16:9；若从 Notion 导入有配图会自动提取首图。";
+    el.postNotionStatus.textContent =
+      "拖入 Notion 压缩包，自动解析标题、摘要并将所有配图上传转为服务器 WebP";
+
+    postRichEditor.setHtml("");
+    el.postTitle.focus();
+  }
+
+  el.postNewBtn.addEventListener("click", startNewPost);
+
+  async function handleNotionPostFile(file) {
+    if (!file || !window.AdminNotionImport) return;
+    if (state.activeUploads > 0 || state.saving) return;
+
+    el.postNotionStatus.textContent = "正在解析 Notion 文档…";
+    try {
+      const imported = await window.AdminNotionImport.importNotionArchive(file, {
+        uploadFileFn: (imgFile) => uploadImageFile(imgFile, null),
+        onProgress: (msg) => {
+          el.postNotionStatus.textContent = msg;
+        }
+      });
+
+      if (imported.title) el.postTitle.value = imported.title;
+      if (imported.summary) el.postSummary.value = imported.summary;
+      if (!el.postDate.value.trim()) el.postDate.value = todayFormatted();
+      if (imported.coverUrl) {
+        state.postCoverUrl = imported.coverUrl;
+        setMediaPreview(el.postCoverPreview, el.postCoverEmpty, imported.coverUrl);
+        el.postCoverStatus.textContent = `已从 Notion 提取封面：${imported.coverUrl}`;
+      }
+      postRichEditor.setHtml(imported.bodyHtml || "");
+
+      const warn =
+        imported.unresolvedImages > 0
+          ? `（有 ${imported.unresolvedImages} 张本地图未找到，请确认上传的是完整 .zip）`
+          : "";
+      el.postNotionStatus.textContent = `导入完成${warn}！确认下方内容后点击右上角“保存并发布”。`;
+      showToast("Notion 文档已解析导入，点“保存并发布”即可上线");
+    } catch (err) {
+      const msg = (err && err.message) || "Notion 文件解析失败";
+      el.postNotionStatus.textContent = `导入失败：${msg}`;
+      showToast(msg);
+    }
+  }
+
+  el.postNotionPickBtn.addEventListener("click", () => {
+    el.postNotionFile.value = "";
+    el.postNotionFile.click();
+  });
+
+  el.postNotionFile.addEventListener("change", () => {
+    const f = el.postNotionFile.files && el.postNotionFile.files[0];
+    el.postNotionFile.value = "";
+    if (f) handleNotionPostFile(f);
+  });
+
+  ["dragenter", "dragover"].forEach((evtName) => {
+    el.postNotionDrop.addEventListener(evtName, (ev) => {
+      ev.preventDefault();
+      el.postNotionDrop.classList.add("is-dragover");
+    });
+  });
+
+  ["dragleave", "drop"].forEach((evtName) => {
+    el.postNotionDrop.addEventListener(evtName, (ev) => {
+      ev.preventDefault();
+      el.postNotionDrop.classList.remove("is-dragover");
+    });
+  });
+
+  el.postNotionDrop.addEventListener("drop", (ev) => {
+    const files = ev.dataTransfer && ev.dataTransfer.files;
+    if (files && files[0]) handleNotionPostFile(files[0]);
+  });
+
+  el.postForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (state.activeUploads > 0 || state.saving) return;
+
+    const existing = state.selectedPostId
+      ? state.posts.find((p) => p.id === state.selectedPostId)
+      : null;
+
+    const title = el.postTitle.value.trim();
+    const slug = existing
+      ? existing.slug
+      : generateUniqueSlug(title, state.posts, "post");
+    const sortOrder = existing
+      ? Number(existing.sortOrder ?? 0)
+      : state.posts.reduce((min, p) => Math.min(min, Number(p.sortOrder ?? 0)), 1) - 1;
+
+    const payload = {
+      title,
+      slug,
+      sortOrder,
+      publishedAt: el.postDate.value.trim() || todayFormatted(),
+      summary: el.postSummary.value.trim(),
+      coverUrl: state.postCoverUrl,
+      bodyHtml: postRichEditor.getHtml()
+    };
+
+    if (existing) {
+      payload.baseUpdatedAt = existing.updatedAt;
+    }
+
+    state.saving = true;
+    updateSaveButtonsLock();
+    setSyncState("正在保存…", "busy");
+
+    try {
+      const res = existing
+        ? await apiJson(`/api/admin/posts/${encodeURIComponent(existing.id)}`, {
+            method: "PUT",
+            body: payload
+          })
+        : await apiJson("/api/admin/posts", {
+            method: "POST",
+            body: payload
+          });
+
+      if (res.status === 409) {
+        showConflictBanner(res.data && res.data.message);
+        return;
+      }
+
+      if (!res.ok || !res.data) {
+        const msg = (res.data && res.data.message) || "帖子保存失败，请检查输入";
+        setSyncState("保存失败", "error");
+        showToast(msg);
+        return;
+      }
+
+      state.version = Number(res.data.version || state.version + 1);
+      const savedPost = res.data.post;
+      const idx = state.posts.findIndex((p) => p.id === savedPost.id);
+      if (idx >= 0) {
+        state.posts[idx] = savedPost;
+      } else {
+        state.posts.unshift(savedPost);
+      }
+      state.posts.sort(
+        (a, b) =>
+          (a.sortOrder ?? 0) - (b.sortOrder ?? 0) ||
+          String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+      );
+
+      selectPost(savedPost.id);
+      el.conflictBanner.hidden = true;
+      setSyncState(`已同步 v${state.version}`, "ok");
+      showToast("帖子已保存并实时同步到展示页");
     } finally {
       state.saving = false;
       updateSaveButtonsLock();

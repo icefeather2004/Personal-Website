@@ -27,6 +27,16 @@ CREATE TABLE IF NOT EXISTS works (
   updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS posts (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  data TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS media (
   id TEXT PRIMARY KEY,
   filename TEXT NOT NULL UNIQUE,

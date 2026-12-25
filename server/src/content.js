@@ -30,6 +30,19 @@ export function readProfile(db) {
     : null;
 }
 
+export function rowToPost(row) {
+  const data = parseJson(row.data, {});
+  return {
+    ...data,
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    sortOrder: row.sort_order,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
 export function readWorks(db) {
   return db
     .prepare(
@@ -39,11 +52,21 @@ export function readWorks(db) {
     .map(rowToWork);
 }
 
+export function readPosts(db) {
+  return db
+    .prepare(
+      "SELECT id, slug, title, sort_order, data, created_at, updated_at FROM posts ORDER BY sort_order, created_at DESC"
+    )
+    .all()
+    .map(rowToPost);
+}
+
 export function readContent(db) {
   return {
     version: getContentVersion(db),
     profile: readProfile(db),
     works: readWorks(db),
+    posts: readPosts(db),
   };
 }
 

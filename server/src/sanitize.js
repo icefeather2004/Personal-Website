@@ -10,6 +10,7 @@ export class ValidationError extends Error {
 }
 
 const UPLOAD_PATH_RE = /^\/uploads\/[a-zA-Z0-9._-]+\.(?:webp|png|jpe?g|gif)$/;
+const LOCAL_EMBED_RE = /^(?:\/)?posts\/[a-zA-Z0-9._-]+\.html$/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function cleanText(value, maxLen = 200) {
@@ -115,6 +116,7 @@ export function sanitizeBodyHtml(dirtyHtml) {
       "ol",
       "li",
       "figure",
+      "iframe",
       "img",
       "figcaption",
       "a",
@@ -130,6 +132,8 @@ export function sanitizeBodyHtml(dirtyHtml) {
     disallowedTagsMode: "discard",
     allowedAttributes: {
       a: ["href", "target", "rel"],
+      figure: ["class"],
+      iframe: ["src", "title", "loading"],
       img: ["src", "alt", "width", "height", "loading", "decoding"],
       th: ["scope", "colspan", "rowspan"],
       td: ["colspan", "rowspan"],
@@ -161,6 +165,34 @@ export function sanitizeBodyHtml(dirtyHtml) {
           nextAttribs.rel = "noopener noreferrer";
         }
         return { tagName, attribs: nextAttribs };
+      },
+      figure(tagName, attribs) {
+        const cls = String(attribs.class || "")
+          .split(/\s+/)
+          .filter((c) => c === "np-embed")
+          .join(" ");
+        return {
+          tagName,
+          attribs: cls ? { class: cls } : {},
+        };
+      },
+      iframe(tagName, attribs) {
+        let rawSrc = String(attribs.src || "").trim();
+        if (rawSrc === "pid-animation.html") {
+          rawSrc = "posts/pid-animation.html";
+        }
+        if (!LOCAL_EMBED_RE.test(rawSrc)) {
+          return { tagName: "span", attribs: {} };
+        }
+        const cleanSrc = rawSrc.replace(/^\//, "");
+        return {
+          tagName,
+          attribs: {
+            src: cleanSrc,
+            title: cleanText(attribs.title || "交互演示", 160),
+            loading: "lazy",
+          },
+        };
       },
       img(tagName, attribs) {
         const safeSrc = sanitizeMediaUrl(attribs.src, { strict: false });
@@ -371,6 +403,45 @@ export function normalizeWork(input) {
         field: "links",
       }),
       metrics: normalizeMetrics(input.metrics),
+      bodyHtml: sanitizeBodyHtml(input.bodyHtml),
+    },
+  };
+}
+
+export function normalizePost(input) {
+  if (!input || typeof input !== "object") {
+    throw new ValidationError("帖子数据格式无效", "post");
+  }
+  const title = cleanText(input.title, 160);
+  if (!title) {
+    throw new ValidationError("帖子标题不能为空", "title");
+  }
+  const slug = validateSlug(input.slug);
+
+  let sortOrder = 0;
+  if (
+    input.sortOrder !== undefined &&
+    input.sortOrder !== null &&
+    input.sortOrder !== ""
+  ) {
+    const parsed = Number.parseInt(String(input.sortOrder), 10);
+    if (!Number.isFinite(parsed) || parsed < -10000 || parsed > 100000) {
+      throw new ValidationError("排序值无效", "sortOrder");
+    }
+    sortOrder = parsed;
+  }
+
+  return {
+    slug,
+    title,
+    sortOrder,
+    data: {
+      summary: cleanMultilineText(input.summary, 600),
+      publishedAt: cleanText(input.publishedAt, 40),
+      coverUrl: sanitizeMediaUrl(input.coverUrl, {
+        strict: true,
+        field: "coverUrl",
+      }),
       bodyHtml: sanitizeBodyHtml(input.bodyHtml),
     },
   };

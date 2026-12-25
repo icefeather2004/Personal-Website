@@ -11,8 +11,8 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="icon" id="site-favicon" href="/api/favicon" type="image/png" />
-    <script src="assets/theme-init.js?v=20261225b"></script>
-    <link rel="stylesheet" href="assets/styles.css?v=20261225b" />
+    <script src="assets/theme-init.js?v=20261225c"></script>
+    <link rel="stylesheet" href="assets/styles.css?v=20261225c" />
   </head>
   <body class="page-home">
     <a class="skip-link" href="#main">跳到主要内容</a>
@@ -76,58 +76,13 @@
             </div>
           </section>
 
-          <!-- Static Posts (Option 2 preserved) -->
+          <!-- Posts (dynamic via /api/content + SSE, opens in #post/<slug> reader) -->
           <section class="section home-posts" id="posts">
             <div class="container">
               <div class="posts-head">
                 <h2 class="posts-title reveal">帖子</h2>
               </div>
-              <div class="posts-grid reveal" id="posts-list">
-                <article class="post-card" data-baked-id="pmxuf60im-yr7fw">
-                  <a class="post-card-link" href="posts/car-line-following-pid.html">
-                    <div class="post-card-cover">
-                      <img alt="" loading="lazy" decoding="async" src="assets/covers/car-line-following-pid.webp" />
-                    </div>
-                    <div class="post-card-body">
-                      <h3 class="post-card-title">用质心算法和PID闭环控制解决智能车的循迹问题</h3>
-                      <p class="post-card-desc">在遇到处理离散变量进行控制的场景时，能不能利用PID闭环控制解决？</p>
-                    </div>
-                  </a>
-                </article>
-                <article class="post-card" data-baked-id="pmxu887r1-nvb0q">
-                  <a class="post-card-link" href="posts/state-machine.html">
-                    <div class="post-card-cover">
-                      <img alt="" loading="lazy" decoding="async" src="assets/covers/state-machine.webp" />
-                    </div>
-                    <div class="post-card-body">
-                      <h3 class="post-card-title">解决复杂控制逻辑的一种方法：状态机</h3>
-                      <p class="post-card-desc">状态机是一种记录系统当前状态，并用转换规则规定系统在各种输入下如何变化的模型。</p>
-                    </div>
-                  </a>
-                </article>
-                <article class="post-card" data-baked-id="pmxttm16p-27wgk">
-                  <a class="post-card-link" href="posts/three-led-timer.html">
-                    <div class="post-card-cover">
-                      <img alt="" loading="lazy" decoding="async" src="assets/covers/three-led-timer.webp" />
-                    </div>
-                    <div class="post-card-body">
-                      <h3 class="post-card-title">三颗LED需要不同闪烁频率怎么办？用定时器</h3>
-                      <p class="post-card-desc">实现功能：点亮三个 LED，分别以 200 ms、300 ms、500 ms 为间隔翻转电平，实现闪烁。</p>
-                    </div>
-                  </a>
-                </article>
-                <article class="post-card" data-baked-id="pmxtsmkk3-royhn">
-                  <a class="post-card-link" href="posts/flowing-led-state-machine.html">
-                    <div class="post-card-cover">
-                      <img alt="" loading="lazy" decoding="async" src="assets/covers/flowing-led-state-machine.webp" />
-                    </div>
-                    <div class="post-card-body">
-                      <h3 class="post-card-title">通过状态机和定时器控制流水灯</h3>
-                      <p class="post-card-desc">这是一次基于STM32单片机程序的练习，包含了我对所学内容的一些个人见解。</p>
-                    </div>
-                  </a>
-                </article>
-              </div>
+              <div class="posts-grid reveal" id="posts-list"></div>
             </div>
           </section>
         </div>
@@ -234,7 +189,7 @@
 
     <div class="np-toast" id="home-toast" role="status" aria-live="polite"></div>
 
-    <script src="assets/main.js?v=20261224k"></script>
-    <script src="assets/home-app.js?v=20261224k"></script>
+    <script src="assets/main.js?v=20261225c"></script>
+    <script src="assets/home-app.js?v=20261225c"></script>
   </body>
 </html>

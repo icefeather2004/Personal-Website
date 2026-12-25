@@ -73,6 +73,7 @@
     "OL",
     "LI",
     "FIGURE",
+    "IFRAME",
     "IMG",
     "FIGCAPTION",
     "A",
@@ -89,6 +90,7 @@
   const UPLOAD_RE = /^\/uploads\/[a-zA-Z0-9._-]+\.(?:webp|png|jpe?g|gif)$/;
   const STATIC_ASSET_RE = /^assets\/[a-zA-Z0-9./_-]+\.(?:webp|png|jpe?g|gif|svg)$/;
   const REL_PAGE_RE = /^(?:posts|projects)\/[a-zA-Z0-9._-]+\.html(?:#[a-zA-Z0-9_-]+)?$/;
+  const LOCAL_EMBED_RE = /^(?:\/)?posts\/[a-zA-Z0-9._-]+\.html$/;
 
   function safeLinkUrl(raw, allowMailto) {
     const val = String(raw || "").trim();
@@ -133,12 +135,27 @@
         if (tag === "I") tag = "EM";
         if (tag === "DEL") tag = "S";
 
-        if (tag === "SCRIPT" || tag === "STYLE" || tag === "IFRAME" || tag === "OBJECT") {
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "OBJECT") {
           continue;
         }
 
         if (!ALLOWED_TAGS.has(tag)) {
           cleanChildren(child, dstParent);
+          continue;
+        }
+
+        if (tag === "IFRAME") {
+          let rawSrc = String(child.getAttribute("src") || "").trim();
+          if (rawSrc === "pid-animation.html") rawSrc = "posts/pid-animation.html";
+          if (!LOCAL_EMBED_RE.test(rawSrc)) continue;
+          const iframe = document.createElement("iframe");
+          iframe.setAttribute("src", rawSrc.replace(/^\//, ""));
+          iframe.setAttribute(
+            "title",
+            (child.getAttribute("title") || "交互演示").slice(0, 160)
+          );
+          iframe.setAttribute("loading", "lazy");
+          dstParent.appendChild(iframe);
           continue;
         }
 
@@ -176,6 +193,13 @@
         }
 
         const el = document.createElement(tag.toLowerCase());
+        if (tag === "FIGURE") {
+          const cls = String(child.getAttribute("class") || "")
+            .split(/\s+/)
+            .filter((c) => c === "np-embed")
+            .join(" ");
+          if (cls) el.setAttribute("class", cls);
+        }
         if (tag === "TH" || tag === "TD") {
           const scope = child.getAttribute("scope");
           if (tag === "TH" && (scope === "row" || scope === "col")) {
@@ -371,6 +395,7 @@
     social: document.getElementById("home-social"),
     workList: document.getElementById("work-index-list"),
     carousel: document.getElementById("work-carousel"),
+    postsList: document.getElementById("posts-list"),
     carouselControls: document.getElementById("work-carousel-controls"),
     prevBtn: document.getElementById("work-prev-btn"),
     nextBtn: document.getElementById("work-next-btn"),
@@ -407,9 +432,10 @@
     etag: "",
     profile: null,
     works: [],
+    posts: [],
     loaded: false,
     activeSlide: 0,
-    route: null, // null | { type: 'about' } | { type: 'work', slug: string }
+    route: null, // null | { type: 'about' } | { type: 'work', slug } | { type: 'post', slug }
     savedScrollY: 0,
     lastFocused: null,
     tocHeadings: [],
@@ -638,6 +664,78 @@
     updateCarouselSquircle();
   }
 
+  function renderPosts(posts) {
+    if (!dom.postsList) return;
+    dom.postsList.replaceChildren();
+
+    if (!Array.isArray(posts) || !posts.length) {
+      const empty = document.createElement("div");
+      empty.className = "posts-empty";
+      const t = document.createElement("p");
+      t.className = "posts-empty-title";
+      t.textContent = "暂无已发布帖子";
+      empty.appendChild(t);
+      dom.postsList.appendChild(empty);
+      return;
+    }
+
+    posts.forEach((post) => {
+      const article = document.createElement("article");
+      article.className = "post-card";
+
+      const link = document.createElement("a");
+      link.className = "post-card-link";
+      link.href = `#post/${encodeURIComponent(post.slug)}`;
+
+      const coverWrap = document.createElement("div");
+      coverWrap.className = "post-card-cover";
+      const coverSrc = safeImageUrl(post.coverUrl);
+      if (coverSrc) {
+        const img = document.createElement("img");
+        img.src = coverSrc;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        coverWrap.appendChild(img);
+      } else {
+        coverWrap.classList.add("post-cover-fallback");
+        coverWrap.appendChild(
+          createSvg("0 0 24 24", "", (svg) => {
+            svg.setAttribute("fill", "none");
+            svg.setAttribute("stroke", "currentColor");
+            svg.setAttribute("stroke-width", "1.5");
+            svg.setAttribute("stroke-linecap", "round");
+            svg.setAttribute("stroke-linejoin", "round");
+            svg.appendChild(svgEl("rect", { x: "5", y: "3", width: "14", height: "18", rx: "2" }));
+            svg.appendChild(svgEl("path", { d: "M8 8h8M8 12h8M8 16h5" }));
+          })
+        );
+      }
+
+      const body = document.createElement("div");
+      body.className = "post-card-body";
+
+      const h3 = document.createElement("h3");
+      h3.className = "post-card-title";
+      h3.textContent = post.title || "未命名帖子";
+      body.appendChild(h3);
+
+      if (post.summary) {
+        const desc = document.createElement("p");
+        desc.className = "post-card-desc";
+        desc.textContent = post.summary;
+        body.appendChild(desc);
+      }
+
+      link.appendChild(coverWrap);
+      link.appendChild(body);
+      article.appendChild(link);
+      dom.postsList.appendChild(article);
+    });
+
+    applyPostCardSquircles();
+  }
+
   // Carousel controls & index list interaction
   let scrollTicking = false;
   if (dom.carousel) {
@@ -698,6 +796,10 @@
     if (raw.startsWith("work/")) {
       const slug = decodeURIComponent(raw.slice(5)).trim();
       if (slug) return { type: "work", slug };
+    }
+    if (raw.startsWith("post/")) {
+      const slug = decodeURIComponent(raw.slice(5)).trim();
+      if (slug) return { type: "post", slug };
     }
     return null;
   }
@@ -826,26 +928,26 @@
 
   dom.overlay.addEventListener("scroll", updateReaderProgressAndToc, { passive: true });
 
-  function renderNeighbors(currentIndex) {
+  function renderNeighbors(items, currentIndex, hashPrefix, noun) {
     dom.readerNeighbors.replaceChildren();
-    if (currentIndex < 0 || state.works.length <= 1) {
+    if (currentIndex < 0 || !Array.isArray(items) || items.length <= 1) {
       dom.readerNeighbors.hidden = true;
       return;
     }
 
-    const prevWork = currentIndex > 0 ? state.works[currentIndex - 1] : null;
-    const nextWork =
-      currentIndex < state.works.length - 1 ? state.works[currentIndex + 1] : null;
+    const prevItem = currentIndex > 0 ? items[currentIndex - 1] : null;
+    const nextItem =
+      currentIndex < items.length - 1 ? items[currentIndex + 1] : null;
 
-    if (!prevWork && !nextWork) {
+    if (!prevItem && !nextItem) {
       dom.readerNeighbors.hidden = true;
       return;
     }
 
-    if (prevWork) {
+    if (prevItem) {
       const a = document.createElement("a");
       a.className = "reader-neighbor-card is-prev";
-      a.href = `#work/${encodeURIComponent(prevWork.slug)}`;
+      a.href = `#${hashPrefix}/${encodeURIComponent(prevItem.slug)}`;
       const dir = document.createElement("span");
       dir.className = "reader-neighbor-dir";
       const prevIcon = createSvg("0 0 24 24", "neighbor-chevron", (svg) => {
@@ -857,22 +959,22 @@
         svg.appendChild(svgEl("path", { d: "m15 4.5-7.5 7.5L15 19.5" }));
       });
       dir.appendChild(prevIcon);
-      dir.appendChild(document.createTextNode("上一个作品"));
+      dir.appendChild(document.createTextNode(`上一${noun}`));
       const title = document.createElement("span");
       title.className = "reader-neighbor-title";
-      title.textContent = prevWork.title;
+      title.textContent = prevItem.title;
       a.appendChild(dir);
       a.appendChild(title);
       dom.readerNeighbors.appendChild(a);
     }
 
-    if (nextWork) {
+    if (nextItem) {
       const a = document.createElement("a");
       a.className = "reader-neighbor-card is-next";
-      a.href = `#work/${encodeURIComponent(nextWork.slug)}`;
+      a.href = `#${hashPrefix}/${encodeURIComponent(nextItem.slug)}`;
       const dir = document.createElement("span");
       dir.className = "reader-neighbor-dir";
-      dir.appendChild(document.createTextNode("下一个作品"));
+      dir.appendChild(document.createTextNode(`下一${noun}`));
       const nextIcon = createSvg("0 0 24 24", "neighbor-chevron", (svg) => {
         svg.setAttribute("fill", "none");
         svg.setAttribute("stroke", "currentColor");
@@ -884,7 +986,7 @@
       dir.appendChild(nextIcon);
       const title = document.createElement("span");
       title.className = "reader-neighbor-title";
-      title.textContent = nextWork.title;
+      title.textContent = nextItem.title;
       a.appendChild(dir);
       a.appendChild(title);
       dom.readerNeighbors.appendChild(a);
@@ -1075,7 +1177,66 @@
 
       dom.readerBody.replaceChildren(sanitizeHtmlToFragment(work.bodyHtml || ""));
       buildTocFromReaderBody();
-      renderNeighbors(workIndex);
+      renderNeighbors(state.works, workIndex, "work", "个作品");
+    } else if (route.type === "post") {
+      const postIndex = state.posts.findIndex((p) => p.slug === route.slug);
+      const post = postIndex >= 0 ? state.posts[postIndex] : null;
+
+      if (!post) {
+        document.title = `未找到帖子 · ${(state.profile && state.profile.name) || "Yihan"}`;
+        dom.crumb.textContent = "未找到帖子";
+        dom.readerCover.hidden = true;
+        dom.readerAvatarBadge.hidden = true;
+        dom.readerKicker.hidden = true;
+        dom.readerTitle.textContent = "未找到该帖子";
+        dom.readerLede.textContent = "该帖子可能已被移除或链接地址已更改。";
+        dom.readerLede.hidden = false;
+        dom.readerMetrics.hidden = true;
+        dom.readerProps.replaceChildren();
+        dom.readerLinks.hidden = true;
+        dom.readerBody.replaceChildren();
+        buildTocFromReaderBody();
+        dom.readerNeighbors.hidden = true;
+        return;
+      }
+
+      const siteName = (state.profile && state.profile.name) || "Yihan";
+      document.title = `${post.title} · ${siteName}`;
+      dom.crumb.textContent = post.title;
+      dom.readerAvatarBadge.hidden = true;
+      dom.readerKicker.hidden = true;
+      dom.readerKicker.textContent = "";
+
+      const coverSrc = safeImageUrl(post.coverUrl);
+      if (coverSrc) {
+        dom.readerCoverImg.src = coverSrc;
+        dom.readerCover.classList.add("is-banner");
+        dom.readerCover.hidden = false;
+        if (window.YihanSquircle) {
+          window.YihanSquircle.observe(dom.readerCover, () =>
+            mobileMq && mobileMq.matches ? 18 : 24
+          );
+        }
+      } else {
+        dom.readerCover.hidden = true;
+        dom.readerCoverImg.removeAttribute("src");
+      }
+
+      dom.readerTitle.textContent = post.title;
+      dom.readerLede.textContent = post.summary || "";
+      dom.readerLede.hidden = !post.summary;
+      dom.readerMetrics.hidden = true;
+      dom.readerMetrics.replaceChildren();
+
+      dom.readerProps.replaceChildren();
+      appendPropRow(dom.readerProps, "time", "发布时间", post.publishedAt || "");
+
+      dom.readerLinks.hidden = true;
+      dom.readerLinks.replaceChildren();
+
+      dom.readerBody.replaceChildren(sanitizeHtmlToFragment(post.bodyHtml || ""));
+      buildTocFromReaderBody();
+      renderNeighbors(state.posts, postIndex, "post", "篇帖子");
     }
 
     if (preserveScroll) {
@@ -1213,7 +1374,8 @@
           etag: etag || "",
           version: Number(payload.version || 0),
           profile: payload.profile || null,
-          works: Array.isArray(payload.works) ? payload.works : []
+          works: Array.isArray(payload.works) ? payload.works : [],
+          posts: Array.isArray(payload.posts) ? payload.posts : []
         })
       );
     } catch {}
@@ -1221,21 +1383,25 @@
 
   function applyContentPayload(payload, etag, preserveReaderScroll) {
     const incomingVersion = Number(payload.version || 0);
+    const incomingPosts = Array.isArray(payload.posts) ? payload.posts : [];
     const changed =
       !state.loaded ||
       incomingVersion !== state.version ||
       JSON.stringify(payload.works) !== JSON.stringify(state.works) ||
+      JSON.stringify(incomingPosts) !== JSON.stringify(state.posts) ||
       JSON.stringify(payload.profile) !== JSON.stringify(state.profile);
 
     state.etag = etag || "";
     state.version = incomingVersion;
     state.profile = payload.profile || null;
     state.works = Array.isArray(payload.works) ? payload.works : [];
+    state.posts = incomingPosts;
     state.loaded = true;
 
     if (changed) {
       renderProfile(state.profile);
       renderWorks(state.works);
+      renderPosts(state.posts);
       if (state.route) {
         renderReaderContent(preserveReaderScroll);
       }

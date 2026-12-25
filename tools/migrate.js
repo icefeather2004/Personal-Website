@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { openDb, bumpContentVersion } from "../server/src/db.js";
 import {
   cleanText,
+  normalizePost,
   normalizeProfile,
   normalizeStack,
   normalizeWork,
@@ -354,11 +355,114 @@ export async function runMigration({
     });
   }
 
-  // 4. Write into SQLite transactionally
+  // 4. Extract static posts (4 baked posts)
+  const postDefs = [
+    {
+      id: "p_car_line_following_pid",
+      slug: "car-line-following-pid",
+      file: path.join(publicDir, "posts", "car-line-following-pid.html"),
+      fallbackCover: "assets/covers/car-line-following-pid.webp",
+      sortOrder: 0,
+    },
+    {
+      id: "p_state_machine",
+      slug: "state-machine",
+      file: path.join(publicDir, "posts", "state-machine.html"),
+      fallbackCover: "assets/covers/state-machine.webp",
+      sortOrder: 1,
+    },
+    {
+      id: "p_three_led_timer",
+      slug: "three-led-timer",
+      file: path.join(publicDir, "posts", "three-led-timer.html"),
+      fallbackCover: "assets/covers/three-led-timer.webp",
+      sortOrder: 2,
+    },
+    {
+      id: "p_flowing_led_state_machine",
+      slug: "flowing-led-state-machine",
+      file: path.join(publicDir, "posts", "flowing-led-state-machine.html"),
+      fallbackCover: "assets/covers/flowing-led-state-machine.webp",
+      sortOrder: 3,
+    },
+  ];
+
+  const preparedPosts = [];
+  for (const pDef of postDefs) {
+    if (!fs.existsSync(pDef.file)) continue;
+    const pHtml = fs.readFileSync(pDef.file, "utf8");
+    const pDir = path.dirname(pDef.file);
+
+    const pTitle =
+      cleanText(stripTags(extractInnerHtmlById(pHtml, "post-title")), 160) ||
+      pDef.slug;
+    const pSummary = cleanText(
+      stripTags(extractInnerHtmlById(pHtml, "post-summary")),
+      600
+    );
+    const pDate = cleanText(
+      stripTags(extractInnerHtmlById(pHtml, "post-date")),
+      40
+    );
+
+    const existingPostRow = db
+      .prepare("SELECT id FROM posts WHERE slug = ?")
+      .get(pDef.slug);
+    if (existingPostRow && !force) {
+      continue;
+    }
+
+    const coverSrc = extractAttrById(pHtml, "post-cover-img", "src");
+    let pCoverUrl = "";
+    if (coverSrc) {
+      pCoverUrl = await importLocalAssetImage(
+        db,
+        publicDir,
+        pDir,
+        coverSrc,
+        uploadsDir,
+        `${pTitle} 封面`
+      );
+    }
+    if (!pCoverUrl && pDef.fallbackCover) {
+      pCoverUrl = await importLocalAssetImage(
+        db,
+        publicDir,
+        publicDir,
+        pDef.fallbackCover,
+        uploadsDir,
+        `${pTitle} 封面`
+      );
+    }
+
+    const rawPostBody = await rewriteBodyImagesToUploads(
+      db,
+      extractInnerHtmlById(pHtml, "post-content"),
+      { publicDir, baseHtmlDir: pDir, uploadsDir }
+    );
+
+    const normalizedPost = normalizePost({
+      slug: pDef.slug,
+      title: pTitle,
+      sortOrder: pDef.sortOrder,
+      summary: pSummary,
+      publishedAt: pDate,
+      coverUrl: pCoverUrl,
+      bodyHtml: rawPostBody,
+    });
+
+    preparedPosts.push({
+      id: pDef.id,
+      ...normalizedPost,
+    });
+  }
+
+  // 5. Write into SQLite transactionally
   const nowIso = new Date().toISOString();
   const summary = db.transaction(() => {
     let profileWritten = false;
     let worksWritten = 0;
+    let postsWritten = 0;
 
     const existingProfile = db
       .prepare("SELECT id FROM profile WHERE id = 1")
@@ -402,17 +506,46 @@ export async function runMigration({
       }
     }
 
+    for (const p of preparedPosts) {
+      const existingPost = db
+        .prepare("SELECT id FROM posts WHERE slug = ?")
+        .get(p.slug);
+      if (!existingPost || force) {
+        const targetId = existingPost ? existingPost.id : p.id;
+        db.prepare(
+          `INSERT INTO posts (id, slug, title, sort_order, data, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET
+             slug = excluded.slug,
+             title = excluded.title,
+             sort_order = excluded.sort_order,
+             data = excluded.data,
+             updated_at = excluded.updated_at`
+        ).run(
+          targetId,
+          p.slug,
+          p.title,
+          p.sortOrder,
+          JSON.stringify(p.data),
+          nowIso,
+          nowIso
+        );
+        postsWritten++;
+      }
+    }
+
     let version = Number(
       db.prepare("SELECT value FROM meta WHERE key = 'content_version'").get()
         ?.value || 1
     );
-    if (profileWritten || worksWritten > 0) {
+    if (profileWritten || worksWritten > 0 || postsWritten > 0) {
       version = bumpContentVersion(db);
     }
 
     return {
       profileWritten,
       worksWritten,
+      postsWritten,
       version,
       mediaCount: db.prepare("SELECT COUNT(*) AS c FROM media").get().c,
     };

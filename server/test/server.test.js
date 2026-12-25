@@ -480,7 +480,8 @@ test("tools/migrate.js imports existing public/ profile, works, and media idempo
   });
   assert.equal(firstRun.profileWritten, true);
   assert.equal(firstRun.worksWritten, 2);
-  assert.ok(firstRun.mediaCount >= 3);
+  assert.equal(firstRun.postsWritten, 4);
+  assert.ok(firstRun.mediaCount >= 7);
 
   const app = buildApp({ db, dataDir: tmpDir });
   t.after(async () => {
@@ -507,6 +508,19 @@ test("tools/migrate.js imports existing public/ profile, works, and media idempo
   assert.equal(content.works[1].title, "2024年电赛H题");
   assert.ok(content.works[1].props.stack.includes("STM32F407"));
 
+  assert.equal(content.posts.length, 4);
+  assert.equal(content.posts[0].slug, "car-line-following-pid");
+  assert.match(content.posts[0].coverUrl, /^\/uploads\/[0-9a-f]{16}\.webp$/);
+  assert.ok(
+    content.posts[0].bodyHtml.includes('src="posts/pid-animation.html"'),
+    "PID animation iframe must be preserved and rewritten to root-relative posts/pid-animation.html"
+  );
+  assert.doesNotMatch(
+    content.posts[0].bodyHtml,
+    /data:image\//i,
+    "base64 images in post body must be migrated to /uploads/*.webp"
+  );
+
   // Second run without --force is a clean idempotent no-op
   const secondRun = await runMigration({
     db,
@@ -516,8 +530,103 @@ test("tools/migrate.js imports existing public/ profile, works, and media idempo
   });
   assert.equal(secondRun.profileWritten, false);
   assert.equal(secondRun.worksWritten, 0);
+  assert.equal(secondRun.postsWritten, 0);
   assert.equal(secondRun.version, firstRun.version);
   assert.equal(secondRun.mediaCount, firstRun.mediaCount);
+});
+
+test("posts admin CRUD: create, update with 409 check, external iframe blocked, delete", async (t) => {
+  const tmpDir = makeTempDir();
+  const db = openDb(path.join(tmpDir, "site.db"));
+  const passwordHash = await hashPassword(TEST_PASSWORD);
+  const app = buildApp({
+    db,
+    dataDir: tmpDir,
+    passwordHash,
+    allowLocalhostOrigin: true,
+  });
+
+  t.after(async () => {
+    await app.close();
+    db.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  const loginRes = await app.inject({
+    method: "POST",
+    url: "/api/auth/login",
+    headers: { origin: ORIGIN, "content-type": "application/json" },
+    payload: JSON.stringify({ password: TEST_PASSWORD }),
+  });
+  const cookie = extractCookiePair(loginRes.headers["set-cookie"]);
+  const { csrfToken } = loginRes.json();
+  const headers = {
+    origin: ORIGIN,
+    cookie,
+    "x-csrf-token": csrfToken,
+    "content-type": "application/json",
+  };
+
+  // Create post with malicious external iframe + legitimate local animation iframe
+  const createRes = await app.inject({
+    method: "POST",
+    url: "/api/admin/posts",
+    headers,
+    payload: JSON.stringify({
+      title: "STM32 串口 DMA 双缓冲笔记",
+      slug: "stm32-uart-dma",
+      publishedAt: "2026.12.25",
+      summary: "用空闲中断配合 DMA 实现不定长帧接收。",
+      coverUrl: "",
+      bodyHtml:
+        '<h2>实现要点</h2><p>正文段落</p><iframe src="https://evil.example.com/x"></iframe><figure class="np-embed"><iframe src="posts/pid-animation.html" title="动画"></iframe></figure>',
+    }),
+  });
+  assert.equal(createRes.statusCode, 201);
+  const created = createRes.json().post;
+  assert.equal(created.slug, "stm32-uart-dma");
+  assert.ok(!created.bodyHtml.includes("evil.example.com"));
+  assert.ok(created.bodyHtml.includes('src="posts/pid-animation.html"'));
+
+  // Update post
+  const updateRes = await app.inject({
+    method: "PUT",
+    url: `/api/admin/posts/${created.id}`,
+    headers,
+    payload: JSON.stringify({
+      baseUpdatedAt: created.updatedAt,
+      title: "STM32 串口 DMA 双缓冲笔记（修订）",
+      slug: "stm32-uart-dma",
+      publishedAt: "2026.12.25",
+      summary: "修订摘要",
+      coverUrl: "",
+      bodyHtml: "<h2>修订正文</h2><p>更新完成</p>",
+    }),
+  });
+  assert.equal(updateRes.statusCode, 200);
+
+  // Stale baseUpdatedAt -> 409 conflict
+  const staleRes = await app.inject({
+    method: "PUT",
+    url: `/api/admin/posts/${created.id}`,
+    headers,
+    payload: JSON.stringify({
+      baseUpdatedAt: created.updatedAt,
+      title: "过期覆盖",
+      slug: "stm32-uart-dma",
+    }),
+  });
+  assert.equal(staleRes.statusCode, 409);
+
+  // Delete post
+  const updatedPost = updateRes.json().post;
+  const delRes = await app.inject({
+    method: "DELETE",
+    url: `/api/admin/posts/${created.id}`,
+    headers,
+    payload: JSON.stringify({ baseUpdatedAt: updatedPost.updatedAt }),
+  });
+  assert.equal(delRes.statusCode, 200);
 });
 
 test("public HTML pages comply with strict CSP and admin.html carries noindex", async (t) => {

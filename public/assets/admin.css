@@ -793,6 +793,45 @@ html[data-theme="dark"] .admin-work-item-btn.is-active {
   gap: 8px;
 }
 
+/* ---------- Notion .zip / .html Dropzone ---------- */
+
+.admin-notion-drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease);
+}
+
+.admin-notion-drop.is-dragover {
+  border-color: var(--accent);
+  background: rgba(0, 102, 255, 0.06);
+}
+
+.admin-notion-drop-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.admin-notion-drop-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.admin-notion-drop-hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
 /* ---------- Responsive (390px mobile clean) ---------- */
 
 @media (max-width: 960px) {
