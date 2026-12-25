@@ -1930,9 +1930,121 @@ html[data-theme="dark"]
 .work-carousel {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
+  overflow: visible;
+  border-radius: 0;
+}
+
+.work-bento-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
   border-radius: 24px;
+  background: var(--surface);
+  transition: transform 0.24s var(--ease), border-color 0.24s var(--ease),
+    box-shadow 0.24s var(--ease);
+}
+
+.work-bento-card[hidden] {
+  display: none;
+}
+
+.work-bento-card:hover,
+.work-bento-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.06);
+}
+
+html[data-theme="dark"] .work-bento-card:hover,
+html[data-theme="dark"] .work-bento-card:focus-visible {
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+}
+
+.work-bento-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0a0a0c;
+}
+
+.work-bento-media.has-squircle {
+  border-radius: 0;
+}
+
+.work-bento-card .project-tile-img {
+  transition: transform 0.38s var(--ease);
+}
+
+.work-bento-card.has-cover .project-tile-img {
+  display: block;
+}
+
+.work-bento-card.has-cover .project-tile-art {
+  display: none;
+}
+
+.work-bento-card:hover .project-tile-img,
+.work-bento-card:focus-visible .project-tile-img {
+  transform: scale(1.02);
+}
+
+.work-bento-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 8px 6px;
+}
+
+.work-bento-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.work-bento-title {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.work-bento-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.work-bento-cta .chevron-icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s var(--ease);
+}
+
+.work-bento-card:hover .work-bento-cta .chevron-icon {
+  transform: translateX(3px);
+}
+
+.work-bento-desc {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .work-carousel.has-squircle {
@@ -2009,8 +2121,26 @@ html[data-theme="dark"]
   }
 
   .work-carousel {
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  .work-bento-card {
+    padding: 10px;
+    border-radius: 20px;
+  }
+
+  .work-bento-media {
     aspect-ratio: 4 / 3;
-    border-radius: 18px;
+    border-radius: 14px;
+  }
+
+  .work-bento-body {
+    padding: 14px 4px 4px;
+  }
+
+  .work-bento-title {
+    font-size: 1.2rem;
   }
 
   .work-carousel-btn {

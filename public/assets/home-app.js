@@ -533,12 +533,14 @@
 
   function updateCarouselSquircle() {
     if (!window.YihanSquircle || !dom.carousel) return;
-    window.YihanSquircle.observe(dom.carousel, () =>
-      mobileMq && mobileMq.matches ? 18 : 24
-    );
+    dom.carousel.querySelectorAll(".work-bento-media").forEach((mediaEl) => {
+      window.YihanSquircle.observe(mediaEl, () =>
+        mobileMq && mobileMq.matches ? 14 : 18
+      );
+    });
   }
 
-  function setActiveWorkSlide(index, scrollCarousel) {
+  function setActiveWorkSlide(index) {
     const count = state.works.length;
     if (!count) {
       state.activeSlide = 0;
@@ -559,18 +561,22 @@
       }
     });
 
+    if (dom.carousel) {
+      const cards = dom.carousel.querySelectorAll(".work-bento-card");
+      cards.forEach((card, idx) => {
+        card.hidden = idx !== clamped;
+      });
+    }
+
     if (dom.carouselControls) {
       dom.carouselControls.hidden = count <= 1;
     }
     if (dom.prevBtn) dom.prevBtn.disabled = clamped <= 0;
     if (dom.nextBtn) dom.nextBtn.disabled = clamped >= count - 1;
 
-    if (scrollCarousel && dom.carousel) {
-      dom.carousel.scrollTo({
-        top: clamped * dom.carousel.clientHeight,
-        behavior: reducedMotionMq && reducedMotionMq.matches ? "auto" : "smooth"
-      });
-    }
+    requestAnimationFrame(() => {
+      if (window.YihanSquircle) window.YihanSquircle.refresh();
+    });
   }
 
   function renderWorks(works) {
@@ -583,7 +589,6 @@
       empty.textContent = "暂无已发布作品";
       dom.carousel.appendChild(empty);
       if (dom.carouselControls) dom.carouselControls.hidden = true;
-      updateCarouselSquircle();
       return;
     }
 
@@ -601,18 +606,23 @@
       li.appendChild(idxLink);
       dom.workList.appendChild(li);
 
-      // Carousel tile
+      // Bento work card (matching sspai-style post card aesthetic)
       const tile = document.createElement("a");
       const coverSrc = safeImageUrl(work.coverUrl);
-      tile.className = coverSrc ? "project-tile has-cover" : "project-tile";
+      tile.className = coverSrc
+        ? "work-bento-card has-cover"
+        : "work-bento-card";
       tile.href = `#work/${encodeURIComponent(work.slug)}`;
       tile.dataset.slug = work.slug;
+
+      const media = document.createElement("div");
+      media.className = "work-bento-media";
 
       const artWrap = document.createElement("div");
       artWrap.className = "project-tile-art";
       artWrap.setAttribute("aria-hidden", "true");
       artWrap.appendChild(buildFallbackTileArt(idx));
-      tile.appendChild(artWrap);
+      media.appendChild(artWrap);
 
       if (coverSrc) {
         const img = document.createElement("img");
@@ -621,25 +631,22 @@
         img.alt = "";
         img.decoding = "async";
         if (idx > 0) img.loading = "lazy";
-        tile.appendChild(img);
+        media.appendChild(img);
       }
 
-      const overlay = document.createElement("div");
-      overlay.className = "project-tile-overlay";
+      const body = document.createElement("div");
+      body.className = "work-bento-body";
+
+      const headRow = document.createElement("div");
+      headRow.className = "work-bento-head";
 
       const h3 = document.createElement("h3");
+      h3.className = "work-bento-title";
       h3.textContent = work.title;
-      overlay.appendChild(h3);
-
-      if (work.lede) {
-        const desc = document.createElement("p");
-        desc.className = "project-tile-desc";
-        desc.textContent = work.lede;
-        overlay.appendChild(desc);
-      }
+      headRow.appendChild(h3);
 
       const cta = document.createElement("span");
-      cta.className = "project-tile-cta";
+      cta.className = "work-bento-cta";
       cta.appendChild(document.createTextNode("查看项目"));
       const arrow = createSvg("0 0 24 24", "arrow chevron-icon", (svg) => {
         svg.setAttribute("fill", "none");
@@ -650,17 +657,23 @@
         svg.appendChild(svgEl("path", { d: "m9 4.5 7.5 7.5L9 19.5" }));
       });
       cta.appendChild(arrow);
-      overlay.appendChild(cta);
+      headRow.appendChild(cta);
+      body.appendChild(headRow);
 
-      tile.appendChild(overlay);
+      if (work.lede) {
+        const desc = document.createElement("p");
+        desc.className = "work-bento-desc";
+        desc.textContent = work.lede;
+        body.appendChild(desc);
+      }
+
+      tile.appendChild(media);
+      tile.appendChild(body);
       dom.carousel.appendChild(tile);
     });
 
     const targetSlide = Math.min(state.activeSlide, works.length - 1);
-    setActiveWorkSlide(targetSlide, false);
-    if (dom.carousel) {
-      dom.carousel.scrollTop = targetSlide * dom.carousel.clientHeight;
-    }
+    setActiveWorkSlide(targetSlide);
     updateCarouselSquircle();
   }
 
