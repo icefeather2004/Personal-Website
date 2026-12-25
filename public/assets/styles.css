@@ -1940,7 +1940,7 @@ html[data-theme="dark"]
   width: 100%;
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: 28px;
   background: var(--surface);
   transition: transform 0.24s var(--ease), border-color 0.24s var(--ease),
     box-shadow 0.24s var(--ease);
@@ -1967,7 +1967,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   width: 100%;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 14px;
   background: #0a0a0c;
 }
 
@@ -2127,12 +2127,12 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 
   .work-bento-card {
     padding: 10px;
-    border-radius: 20px;
+    border-radius: 22px;
   }
 
   .work-bento-media {
     aspect-ratio: 4 / 3;
-    border-radius: 14px;
+    border-radius: 12px;
   }
 
   .work-bento-body {
@@ -2709,7 +2709,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   width: 100%;
   padding: 10px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--surface);
   transition: transform 0.24s var(--ease), border-color 0.24s var(--ease),
     box-shadow 0.24s var(--ease);
@@ -2731,7 +2731,7 @@ html[data-theme="dark"] .post-card-link:focus-visible {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--bg);
 }
 

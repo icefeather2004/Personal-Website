@@ -44,15 +44,8 @@
   });
   syncThemeLabels();
 
-  // Apply squircle to static post cards
-  function applyPostCardSquircles() {
-    if (!window.YihanSquircle) return;
-    document.querySelectorAll(".post-card-cover").forEach((cover) => {
-      window.YihanSquircle.observe(cover, () =>
-        mobileMq && mobileMq.matches ? 14 : 16
-      );
-    });
-  }
+  // Nested cards use exact concentric CSS border-radius (R_outer = R_inner + padding)
+  function applyPostCardSquircles() {}
   applyPostCardSquircles();
 
   // =========================================================================
@@ -531,14 +524,7 @@
     }
   }
 
-  function updateCarouselSquircle() {
-    if (!window.YihanSquircle || !dom.carousel) return;
-    dom.carousel.querySelectorAll(".work-bento-media").forEach((mediaEl) => {
-      window.YihanSquircle.observe(mediaEl, () =>
-        mobileMq && mobileMq.matches ? 14 : 18
-      );
-    });
-  }
+  function updateCarouselSquircle() {}
 
   function setActiveWorkSlide(index) {
     const count = state.works.length;
