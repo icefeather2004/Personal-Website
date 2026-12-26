@@ -88,8 +88,6 @@
     workDeleteBtn: document.getElementById("work-delete-btn"),
     workSaveBtn: document.getElementById("work-save-btn"),
     workTitle: document.getElementById("work-title"),
-    workYear: document.getElementById("work-year"),
-    workCategory: document.getElementById("work-category"),
     workLede: document.getElementById("work-lede"),
     workCoverPreview: document.getElementById("work-cover-preview"),
     workCoverEmpty: document.getElementById("work-cover-empty"),
@@ -942,8 +940,6 @@
     el.workDeleteBtn.hidden = false;
 
     el.workTitle.value = work.title || "";
-    el.workYear.value = work.year || "";
-    el.workCategory.value = work.category || "";
     el.workLede.value = work.lede || "";
 
     state.workCoverUrl = work.coverUrl || "";
@@ -979,8 +975,6 @@
     el.workDeleteBtn.hidden = true;
 
     el.workTitle.value = "";
-    el.workYear.value = String(new Date().getFullYear());
-    el.workCategory.value = "";
     el.workLede.value = "";
 
     state.workCoverUrl = "";
@@ -1039,8 +1033,8 @@
       title,
       slug,
       sortOrder,
-      year: el.workYear.value.trim(),
-      category: el.workCategory.value.trim(),
+      year: existing ? existing.year || "" : "",
+      category: existing ? existing.category || "" : "",
       lede: el.workLede.value.trim(),
       coverUrl: state.workCoverUrl,
       props: {

@@ -512,6 +512,11 @@ html[data-theme="dark"] .admin-work-item-btn.is-active {
   margin-top: 14px;
 }
 
+.admin-grid-2 > .admin-field,
+.admin-grid-3 > .admin-field {
+  margin-top: 0;
+}
+
 .admin-label {
   color: var(--text-secondary);
   font-size: 12.5px;
