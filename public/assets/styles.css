@@ -1615,12 +1615,14 @@ html[data-theme="dark"]
 }
 
 .work-index-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
   list-style: none;
   /* keep at most 6 entries visible; the rest scroll vertically */
-  max-height: 305.5px;
+  max-height: 312px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -1647,43 +1649,45 @@ html[data-theme="dark"]
 }
 
 .work-index-list li {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0;
 }
 
 .work-index-list a {
   position: relative;
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 14px 6px;
-  color: var(--text);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 11px;
+  color: var(--text-secondary);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.45;
-  transition: color 0.2s var(--ease), padding-left 0.2s var(--ease);
+  transition: color 0.18s var(--ease), background-color 0.18s var(--ease);
 }
 
 .work-index-list a::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 2px;
-  bottom: 2px;
-  width: 4px;
-  border-radius: 2px;
+  left: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 3.5px;
+  border-radius: 999px;
   background: var(--olive);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s var(--ease);
+  transition: opacity 0.18s var(--ease);
 }
 
 .work-index-list a:hover {
-  padding-left: 12px;
+  background: var(--surface);
   color: var(--text);
 }
 
 .work-index-list a.is-active {
-  padding-left: 12px;
+  padding-left: 16px;
+  background: var(--pill-bg);
   color: var(--text);
 }
 
@@ -1843,6 +1847,7 @@ html[data-theme="dark"]
 
   .work-index-list {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     gap: 8px;
     max-height: none;
@@ -1856,14 +1861,16 @@ html[data-theme="dark"]
   }
 
   .work-index-list a {
-    padding: 6px 12px;
-    font-size: 13px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
   }
 
   .work-index-list a:hover,
   .work-index-list a.is-active {
-    padding-left: 12px;
-    background: var(--surface);
+    padding-left: 14px;
+    background: var(--pill-bg);
+    color: var(--text);
     box-shadow: none;
   }
 
@@ -2663,7 +2670,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 /* ---------- Home: posts section ---------- */
 
 .home-content .home-posts {
-  padding-top: 0;
+  padding-top: clamp(44px, 5.5vw, 68px);
   padding-bottom: clamp(56px, 7vw, 88px);
   border-top: 1px solid var(--line);
 }
@@ -2673,9 +2680,9 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin: 0 0 28px;
-  padding-block: clamp(24px, 3vw, 34px);
-  border-bottom: 1px solid var(--line);
+  margin: 0 0 26px;
+  padding-block: 0;
+  border-bottom: 0;
 }
 
 .posts-title {
@@ -3059,9 +3066,9 @@ body.reader-open {
 }
 
 .reader-header-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   width: min(100% - 48px, 1120px);
   height: 56px;
@@ -3071,6 +3078,7 @@ body.reader-open {
 .reader-back-btn {
   display: inline-flex;
   align-items: center;
+  justify-self: start;
   gap: 2px;
   min-width: 0;
   padding: 4px 8px 4px 0;
@@ -3101,10 +3109,12 @@ body.reader-open {
 }
 
 .reader-crumb {
+  justify-self: center;
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: min(46vw, 440px);
+  max-width: min(48vw, 480px);
   color: var(--text);
   font-size: 17px;
   font-weight: 700;
@@ -3114,6 +3124,7 @@ body.reader-open {
 .reader-header-actions {
   display: flex;
   align-items: center;
+  justify-self: end;
   gap: 6px;
   flex: none;
 }
