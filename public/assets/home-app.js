@@ -1251,6 +1251,41 @@
 
   let closeAnimTimer = null;
 
+  function lockBodyScroll() {
+    if (document.body.classList.contains("reader-open")) return;
+    root.style.removeProperty("--scrollbar-comp");
+    const widthBefore = root.getBoundingClientRect().width;
+    document.body.classList.add("reader-open");
+    const widthAfter = root.getBoundingClientRect().width;
+    const delta = widthAfter - widthBefore;
+    if (delta > 0.5) {
+      root.style.setProperty("--scrollbar-comp", `${delta}px`);
+    }
+  }
+
+  function refreshBodyScrollCompensation() {
+    if (
+      !document.body.classList.contains("reader-open") ||
+      dom.overlay.classList.contains("is-closing")
+    ) {
+      return;
+    }
+    root.style.removeProperty("--scrollbar-comp");
+    document.body.classList.remove("reader-open");
+    const widthWithScrollbar = root.getBoundingClientRect().width;
+    document.body.classList.add("reader-open");
+    const widthWithoutScrollbar = root.getBoundingClientRect().width;
+    const delta = widthWithoutScrollbar - widthWithScrollbar;
+    if (delta > 0.5) {
+      root.style.setProperty("--scrollbar-comp", `${delta}px`);
+    }
+  }
+
+  function unlockBodyScroll() {
+    document.body.classList.remove("reader-open");
+    root.style.removeProperty("--scrollbar-comp");
+  }
+
   function finalizeCloseReader() {
     if (closeAnimTimer) {
       clearTimeout(closeAnimTimer);
@@ -1258,10 +1293,16 @@
     }
     dom.overlay.classList.remove("is-closing");
     dom.overlay.hidden = true;
-    document.body.classList.remove("reader-open");
+    unlockBodyScroll();
     const name = (state.profile && state.profile.name) || "Yihan";
     document.title = `${name} · 个人作品集`;
-    window.scrollTo(0, state.savedScrollY);
+    if (Math.abs(window.scrollY - state.savedScrollY) > 1) {
+      try {
+        window.scrollTo({ top: state.savedScrollY, left: 0, behavior: "instant" });
+      } catch {
+        window.scrollTo(0, state.savedScrollY);
+      }
+    }
     if (state.lastFocused && typeof state.lastFocused.focus === "function") {
       try {
         state.lastFocused.focus({ preventScroll: true });
@@ -1269,20 +1310,32 @@
     }
   }
 
+  dom.overlay.addEventListener("animationend", (e) => {
+    if (
+      e.target === dom.overlay &&
+      dom.overlay.classList.contains("is-closing")
+    ) {
+      finalizeCloseReader();
+    }
+  });
+
+  window.addEventListener("resize", refreshBodyScrollCompensation);
+
   function syncRouteFromLocation() {
     const nextRoute = parseHashRoute();
     const isClosing = dom.overlay.classList.contains("is-closing");
-    const wasOpen = !dom.overlay.hidden && !isClosing;
+    const wasHidden = dom.overlay.hidden;
+    const wasOpen = !wasHidden && !isClosing;
 
     if (!nextRoute) {
       state.route = null;
-      if (!dom.overlay.hidden && !isClosing) {
+      if (!wasHidden && !isClosing) {
         closeLightbox();
         if (reducedMotionMq && reducedMotionMq.matches) {
           finalizeCloseReader();
         } else {
           dom.overlay.classList.add("is-closing");
-          closeAnimTimer = setTimeout(finalizeCloseReader, 165);
+          closeAnimTimer = setTimeout(finalizeCloseReader, 220);
         }
       }
       return;
@@ -1292,7 +1345,10 @@
       clearTimeout(closeAnimTimer);
       closeAnimTimer = null;
     }
-    dom.overlay.classList.remove("is-closing");
+    if (isClosing) {
+      dom.overlay.classList.remove("is-closing");
+      void dom.overlay.offsetWidth;
+    }
 
     const sameTarget =
       wasOpen &&
@@ -1300,11 +1356,11 @@
       state.route.type === nextRoute.type &&
       state.route.slug === nextRoute.slug;
 
-    if (!wasOpen) {
+    if (wasHidden) {
       state.savedScrollY = window.scrollY;
       state.lastFocused = document.activeElement;
+      lockBodyScroll();
       dom.overlay.hidden = false;
-      document.body.classList.add("reader-open");
     }
 
     state.route = nextRoute;
@@ -1424,6 +1480,7 @@
       renderProfile(state.profile);
       renderWorks(state.works);
       renderPosts(state.posts);
+      refreshBodyScrollCompensation();
       if (state.route) {
         renderReaderContent(preserveReaderScroll);
       }
@@ -1534,11 +1591,11 @@
   });
 
   // Boot: hydrate synchronously from last cached snapshot (zero flash), then revalidate
-  syncRouteFromLocation();
   const cachedSnapshot = readCachedContent();
   if (cachedSnapshot) {
     applyContentPayload(cachedSnapshot, cachedSnapshot.etag, false);
   }
+  syncRouteFromLocation();
   fetchContent(!cachedSnapshot).then(() => {
     if (state.route && !cachedSnapshot) {
       renderReaderContent(false);
