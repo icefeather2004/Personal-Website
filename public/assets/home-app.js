@@ -1249,27 +1249,50 @@
     });
   }
 
+  let closeAnimTimer = null;
+
+  function finalizeCloseReader() {
+    if (closeAnimTimer) {
+      clearTimeout(closeAnimTimer);
+      closeAnimTimer = null;
+    }
+    dom.overlay.classList.remove("is-closing");
+    dom.overlay.hidden = true;
+    document.body.classList.remove("reader-open");
+    const name = (state.profile && state.profile.name) || "Yihan";
+    document.title = `${name} · 个人作品集`;
+    window.scrollTo(0, state.savedScrollY);
+    if (state.lastFocused && typeof state.lastFocused.focus === "function") {
+      try {
+        state.lastFocused.focus({ preventScroll: true });
+      } catch {}
+    }
+  }
+
   function syncRouteFromLocation() {
     const nextRoute = parseHashRoute();
-    const wasOpen = !dom.overlay.hidden;
+    const isClosing = dom.overlay.classList.contains("is-closing");
+    const wasOpen = !dom.overlay.hidden && !isClosing;
 
     if (!nextRoute) {
       state.route = null;
-      if (wasOpen) {
+      if (!dom.overlay.hidden && !isClosing) {
         closeLightbox();
-        dom.overlay.hidden = true;
-        document.body.classList.remove("reader-open");
-        const name = (state.profile && state.profile.name) || "Yihan";
-        document.title = `${name} · 个人作品集`;
-        window.scrollTo(0, state.savedScrollY);
-        if (state.lastFocused && typeof state.lastFocused.focus === "function") {
-          try {
-            state.lastFocused.focus({ preventScroll: true });
-          } catch {}
+        if (reducedMotionMq && reducedMotionMq.matches) {
+          finalizeCloseReader();
+        } else {
+          dom.overlay.classList.add("is-closing");
+          closeAnimTimer = setTimeout(finalizeCloseReader, 165);
         }
       }
       return;
     }
+
+    if (closeAnimTimer) {
+      clearTimeout(closeAnimTimer);
+      closeAnimTimer = null;
+    }
+    dom.overlay.classList.remove("is-closing");
 
     const sameTarget =
       wasOpen &&
@@ -1291,7 +1314,7 @@
   }
 
   function closeReader() {
-    if (dom.overlay.hidden) return;
+    if (dom.overlay.hidden || dom.overlay.classList.contains("is-closing")) return;
     history.pushState("", document.title, window.location.pathname + window.location.search);
     syncRouteFromLocation();
   }
