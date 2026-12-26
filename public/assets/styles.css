@@ -41,6 +41,13 @@
   --pill-bg-hover: #e7e7ec;
   --header-bg: rgba(255, 255, 255, 0.8);
   --radius-lg: 28px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
   --max-width: 1120px;
   --font-sans: "HarmonyOS Sans SC", "HarmonyOS Sans", -apple-system,
     BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
@@ -1945,7 +1952,7 @@ html[data-theme="dark"]
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 14px;
+  padding: var(--space-4);
   border: 1px solid var(--line);
   border-radius: 28px;
   background: var(--surface);
@@ -1974,7 +1981,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   width: 100%;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--space-3);
   background: #0a0a0c;
 }
 
@@ -2002,15 +2009,15 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 .work-bento-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 18px 8px 6px;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-2) var(--space-1);
 }
 
 .work-bento-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 14px;
+  gap: var(--space-4);
 }
 
 .work-bento-title {
@@ -2133,17 +2140,17 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   }
 
   .work-bento-card {
-    padding: 10px;
-    border-radius: 22px;
+    padding: var(--space-3);
+    border-radius: 24px;
   }
 
   .work-bento-media {
     aspect-ratio: 4 / 3;
-    border-radius: 12px;
+    border-radius: var(--space-3);
   }
 
   .work-bento-body {
-    padding: 14px 4px 4px;
+    padding: var(--space-3) var(--space-1) var(--space-1);
   }
 
   .work-bento-title {
@@ -2484,23 +2491,23 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 .home-shell {
   display: grid;
   grid-template-columns: clamp(210px, 18vw, 240px) minmax(0, 1fr);
-  gap: clamp(28px, 3.6vw, 56px);
+  gap: clamp(32px, 3.6vw, 56px);
   align-items: start;
   width: min(100% - 64px, 1360px);
   margin-inline: auto;
-  padding: 52px 0 96px;
+  padding: var(--space-12) 0 96px;
 }
 
 .home-sidebar {
   position: sticky;
-  top: 48px;
+  top: var(--space-12);
   align-self: start;
 }
 
 .home-avatar {
   width: 112px;
   height: 112px;
-  margin-bottom: 26px;
+  margin-bottom: var(--space-6);
   border-width: 1px;
 }
 
@@ -2509,7 +2516,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 }
 
 .home-name {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   font-size: clamp(2rem, 3.2vw, 2.7rem);
   font-weight: 600;
   line-height: 1.1;
@@ -2517,7 +2524,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 }
 
 .home-role {
-  margin: 0 0 22px;
+  margin: 0 0 var(--space-4);
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.5;
@@ -2525,7 +2532,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 
 .home-intro {
   max-width: 24em;
-  margin: 0 0 22px;
+  margin: 0 0 var(--space-6);
   color: var(--text-secondary);
   font-size: 14.5px;
   line-height: 1.75;
@@ -2536,11 +2543,11 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .home-actions .btn {
-  padding: 10px 18px;
+  padding: 10px 20px;
   font-size: 14px;
 }
 
@@ -2548,13 +2555,13 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
+  gap: var(--space-3);
 }
 
 .home-social-link {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   color: var(--text-secondary);
   font-size: 15px;
   font-weight: 700;
@@ -2592,9 +2599,9 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  margin-top: 34px;
-  padding-top: 20px;
+  gap: var(--space-1);
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
   border-top: 1px solid var(--line);
 }
 
@@ -2635,7 +2642,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 
   .home-sidebar {
     top: 0;
-    padding-top: 52px;
+    padding-top: var(--space-12);
   }
 
   .home-content .work-section {
@@ -2656,7 +2663,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 }
 
 .work-title {
-  margin: 0 0 26px;
+  margin: 0 0 var(--space-6);
   font-size: clamp(1.9rem, 3.6vw, 2.8rem);
   font-weight: 600;
   line-height: 1.1;
@@ -2664,14 +2671,14 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 }
 
 .home-content .work-index {
-  top: 48px;
+  top: var(--space-12);
 }
 
 /* ---------- Home: posts section ---------- */
 
 .home-content .home-posts {
-  padding-top: clamp(44px, 5.5vw, 68px);
-  padding-bottom: clamp(56px, 7vw, 88px);
+  padding-top: var(--space-12);
+  padding-bottom: clamp(48px, 7vw, 80px);
   border-top: 1px solid var(--line);
 }
 
@@ -2679,8 +2686,8 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin: 0 0 26px;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-6);
   padding-block: 0;
   border-bottom: 0;
 }
@@ -2702,7 +2709,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 .posts-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .post-card {
@@ -2714,7 +2721,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 10px;
+  padding: var(--space-3);
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--surface);
@@ -2738,7 +2745,7 @@ html[data-theme="dark"] .post-card-link:focus-visible {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: var(--space-2);
   background: var(--bg);
 }
 
@@ -2763,8 +2770,8 @@ html[data-theme="dark"] .post-card-link:focus-visible {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 4px 4px;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-1) var(--space-1);
 }
 
 .post-cover-fallback {
