@@ -92,7 +92,7 @@
   var squircleMap = typeof WeakMap === "function" ? new WeakMap() : null;
   var squircleResizeObs = null;
 
-  function buildSquirclePath(w, h, r) {
+  function buildSquirclePathD(w, h, r) {
     var radius = Math.min(r, w / 3, h / 3);
     if (radius <= 0) return "";
 
@@ -140,30 +140,58 @@
       "Z"
     ];
 
-    return 'path("' + d.join(" ") + '")';
+    return d.join(" ");
   }
 
   function applySquircle(entry) {
     var el = entry.el;
     if (!el || !el.isConnected) return false;
-    var w = el.clientWidth;
-    var h = el.clientHeight;
+    var rect = el.getBoundingClientRect();
+    var w = rect.width || el.clientWidth;
+    var h = rect.height || el.clientHeight;
     if (!w || !h) return true;
     var r =
       typeof entry.getRadius === "function"
         ? entry.getRadius(w, h)
         : entry.getRadius;
     if (!r || r <= 0) return true;
-    var key = w + "x" + h + ":" + r;
+    var wn = w.toFixed(2);
+    var hn = h.toFixed(2);
+    var key = wn + "x" + hn + ":" + r;
     if (key === entry.lastKey) return true;
     entry.lastKey = key;
 
-    var value = buildSquirclePath(w, h, r);
-    if (!value) return true;
-    el.style.clipPath = value;
-    el.style.webkitClipPath = value;
-    if (el.style.clipPath || el.style.webkitClipPath) {
+    var pathD = buildSquirclePathD(w, h, r);
+    if (!pathD) return true;
+
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
+      wn +
+      " " +
+      hn +
+      '"><path fill="#fff" d="' +
+      pathD +
+      '"/></svg>';
+    var maskValue = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+
+    el.style.webkitMaskImage = maskValue;
+    el.style.maskImage = maskValue;
+    el.style.webkitMaskSize = "100% 100%";
+    el.style.maskSize = "100% 100%";
+    el.style.webkitMaskRepeat = "no-repeat";
+    el.style.maskRepeat = "no-repeat";
+    el.style.clipPath = "";
+    el.style.webkitClipPath = "";
+
+    if (el.style.maskImage || el.style.webkitMaskImage) {
       el.classList.add("has-squircle");
+    } else {
+      var clipValue = 'path("' + pathD + '")';
+      el.style.clipPath = clipValue;
+      el.style.webkitClipPath = clipValue;
+      if (el.style.clipPath || el.style.webkitClipPath) {
+        el.classList.add("has-squircle");
+      }
     }
     return true;
   }

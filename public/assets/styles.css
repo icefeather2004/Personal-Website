@@ -33,6 +33,7 @@
   --text-secondary: #6e6e73;
   --line: rgba(0, 0, 0, 0.08);
   --line-strong: rgba(0, 0, 0, 0.18);
+  --media-ring: rgba(0, 0, 0, 0.055);
   --accent: #0066ff;
   --accent-hover: #0052d6;
   --accent-ink: #ffffff;
@@ -66,6 +67,7 @@ html[data-theme="dark"] {
   --text-secondary: #a1a1a6;
   --line: rgba(255, 255, 255, 0.1);
   --line-strong: rgba(255, 255, 255, 0.22);
+  --media-ring: rgba(255, 255, 255, 0.08);
   --accent: #4d94ff;
   --accent-hover: #6ba6ff;
   --accent-ink: #06121f;
@@ -1520,6 +1522,10 @@ html[data-theme="dark"]
   object-fit: cover;
 }
 
+.np-cover.has-cover {
+  background: transparent;
+}
+
 .np-cover.has-cover .np-cover-img {
   display: block;
 }
@@ -1983,6 +1989,22 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   overflow: hidden;
   border-radius: 18px;
   background: #0a0a0c;
+  transform: translateZ(0);
+}
+
+.work-bento-card.has-cover .work-bento-media {
+  background: transparent;
+}
+
+.work-bento-media::after,
+.post-card-cover::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--media-ring);
+  content: "";
+  pointer-events: none;
 }
 
 .work-bento-media.has-squircle {
@@ -1990,6 +2012,8 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 }
 
 .work-bento-card .project-tile-img {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   transition: transform 0.38s var(--ease);
 }
 
@@ -2746,7 +2770,8 @@ html[data-theme="dark"] .post-card-link:focus-visible {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 12px;
-  background: var(--bg);
+  background: transparent;
+  transform: translateZ(0);
 }
 
 .post-card-cover.has-squircle {
@@ -2758,6 +2783,8 @@ html[data-theme="dark"] .post-card-link:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   transition: transform 0.36s var(--ease);
 }
 
@@ -2777,6 +2804,7 @@ html[data-theme="dark"] .post-card-link:focus-visible {
 .post-cover-fallback {
   display: grid;
   place-items: center;
+  background: var(--bg);
   color: var(--text-secondary);
 }
 
@@ -3247,7 +3275,8 @@ body.reader-open {
   margin-bottom: 24px;
   overflow: hidden;
   border-radius: 24px;
-  background: #0a0a0c;
+  background: transparent;
+  transform: translateZ(0);
 }
 
 .reader-cover.is-banner {
@@ -3279,8 +3308,9 @@ body.reader-open {
   overflow: hidden;
   border: 2px solid var(--bg);
   border-radius: 50%;
-  background: var(--surface);
+  background: transparent;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  transform: translateZ(0);
 }
 
 .reader-avatar-badge[hidden] {
