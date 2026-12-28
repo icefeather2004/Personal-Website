@@ -1955,26 +1955,46 @@ html[data-theme="dark"]
 }
 
 .work-bento-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 32px;
-  background: var(--surface);
-  transition: transform 0.24s var(--ease), border-color 0.24s var(--ease),
-    box-shadow 0.24s var(--ease);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  transform: translateZ(0);
+  transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
 }
 
 .work-bento-card[hidden] {
   display: none;
 }
 
+.work-bento-card::after,
+.post-card-link::after {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  content: "";
+  pointer-events: none;
+  transition: box-shadow 0.24s var(--ease);
+}
+
 .work-bento-card:hover,
 .work-bento-card:focus-visible {
   transform: translateY(-2px);
-  border-color: var(--line-strong);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.06);
+}
+
+.work-bento-card:hover::after,
+.work-bento-card:focus-visible::after,
+.post-card-link:hover::after,
+.post-card-link:focus-visible::after {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
 html[data-theme="dark"] .work-bento-card:hover,
@@ -1987,24 +2007,12 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   width: 100%;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 0;
   background: #0a0a0c;
-  transform: translateZ(0);
 }
 
 .work-bento-card.has-cover .work-bento-media {
   background: transparent;
-}
-
-.work-bento-media::after,
-.post-card-cover::after {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--media-ring);
-  content: "";
-  pointer-events: none;
 }
 
 .work-bento-media.has-squircle {
@@ -2034,7 +2042,9 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-2) var(--space-1);
+  padding: 18px 24px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .work-bento-head {
@@ -2164,17 +2174,17 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   }
 
   .work-bento-card {
-    padding: 10px;
-    border-radius: 24px;
+    padding: 0;
+    border-radius: 18px;
   }
 
   .work-bento-media {
     aspect-ratio: 4 / 3;
-    border-radius: 14px;
+    border-radius: 0;
   }
 
   .work-bento-body {
-    padding: var(--space-3) var(--space-1) var(--space-1);
+    padding: 14px 18px 16px;
   }
 
   .work-bento-title {
@@ -2742,21 +2752,22 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 }
 
 .post-card-link {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  background: var(--surface);
-  transition: transform 0.24s var(--ease), border-color 0.24s var(--ease),
-    box-shadow 0.24s var(--ease);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  transform: translateZ(0);
+  transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
 }
 
 .post-card-link:hover,
 .post-card-link:focus-visible {
   transform: translateY(-2px);
-  border-color: var(--line-strong);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
 }
 
@@ -2769,9 +2780,8 @@ html[data-theme="dark"] .post-card-link:focus-visible {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 0;
   background: transparent;
-  transform: translateZ(0);
 }
 
 .post-card-cover.has-squircle {
@@ -2798,7 +2808,9 @@ html[data-theme="dark"] .post-card-link:focus-visible {
   flex: 1;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-1) var(--space-1);
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .post-cover-fallback {
