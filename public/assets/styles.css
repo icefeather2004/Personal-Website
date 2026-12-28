@@ -1963,7 +1963,7 @@ html[data-theme="dark"]
   overflow: hidden;
   border: 0;
   border-radius: 24px;
-  background: transparent;
+  background: linear-gradient(to bottom, transparent 36px, var(--surface) 36px);
   transform: translateZ(0);
   transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
 }
@@ -2004,11 +2004,14 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 
 .work-bento-media {
   position: relative;
+  z-index: 1;
   width: 100%;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: 0 0 24px 24px;
   background: #0a0a0c;
+  box-shadow: 0 1px 0 0 var(--line);
+  transform: translateZ(0);
 }
 
 .work-bento-card.has-cover .work-bento-media {
@@ -2043,8 +2046,6 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   flex-direction: column;
   gap: var(--space-2);
   padding: 18px 24px 20px;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
 }
 
 .work-bento-head {
@@ -2180,7 +2181,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 
   .work-bento-media {
     aspect-ratio: 4 / 3;
-    border-radius: 0;
+    border-radius: 0 0 18px 18px;
   }
 
   .work-bento-body {
@@ -2760,7 +2761,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   overflow: hidden;
   border: 0;
   border-radius: 18px;
-  background: transparent;
+  background: linear-gradient(to bottom, transparent 32px, var(--surface) 32px);
   transform: translateZ(0);
   transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
 }
@@ -2778,10 +2779,13 @@ html[data-theme="dark"] .post-card-link:focus-visible {
 
 .post-card-cover {
   position: relative;
+  z-index: 1;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: 0 0 18px 18px;
   background: transparent;
+  box-shadow: 0 1px 0 0 var(--line);
+  transform: translateZ(0);
 }
 
 .post-card-cover.has-squircle {
@@ -2809,8 +2813,6 @@ html[data-theme="dark"] .post-card-link:focus-visible {
   flex-direction: column;
   gap: var(--space-2);
   padding: 14px 18px 16px;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
 }
 
 .post-cover-fallback {
