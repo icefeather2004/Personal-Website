@@ -41,6 +41,14 @@
   --pill-bg: #f2f2f4;
   --pill-bg-hover: #e7e7ec;
   --header-bg: rgba(255, 255, 255, 0.8);
+  --home-bg: #f5f5f7;
+  --home-card: #ffffff;
+  --home-card-line: rgba(0, 0, 0, 0.06);
+  --home-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  --home-card-shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.08);
+  --home-hover-tint: rgba(0, 0, 0, 0.045);
+  --home-active-pill: #ffffff;
+  --home-active-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
   --radius-lg: 28px;
   --space-1: 4px;
   --space-2: 8px;
@@ -75,6 +83,14 @@ html[data-theme="dark"] {
   --pill-bg: #1b1b1f;
   --pill-bg-hover: #26262b;
   --header-bg: rgba(0, 0, 0, 0.72);
+  --home-bg: #000000;
+  --home-card: #131315;
+  --home-card-line: rgba(255, 255, 255, 0.1);
+  --home-card-shadow: none;
+  --home-card-shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.38);
+  --home-hover-tint: rgba(255, 255, 255, 0.06);
+  --home-active-pill: #1b1b1f;
+  --home-active-shadow: none;
 }
 
 /* ---------- Reset & base ---------- */
@@ -1964,6 +1980,7 @@ html[data-theme="dark"]
   border: 0;
   border-radius: 24px;
   background: transparent;
+  box-shadow: var(--home-card-shadow);
   transform: translateZ(0);
   transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
 }
@@ -1978,7 +1995,7 @@ html[data-theme="dark"]
   inset: 0;
   z-index: 3;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 0 0 1px var(--home-card-line);
   content: "";
   pointer-events: none;
   transition: box-shadow 0.24s var(--ease);
@@ -1987,7 +2004,7 @@ html[data-theme="dark"]
 .work-bento-card:hover,
 .work-bento-card:focus-visible {
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--home-card-shadow-hover);
 }
 
 .work-bento-card:hover::after,
@@ -1999,7 +2016,7 @@ html[data-theme="dark"]
 
 html[data-theme="dark"] .work-bento-card:hover,
 html[data-theme="dark"] .work-bento-card:focus-visible {
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+  box-shadow: var(--home-card-shadow-hover);
 }
 
 .work-bento-media {
@@ -2043,8 +2060,8 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   flex-direction: column;
   gap: var(--space-2);
   padding: 18px 24px 20px;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
+  border-top: 1px solid var(--home-card-line);
+  background: var(--home-card);
 }
 
 .work-bento-head {
@@ -2761,6 +2778,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
   border: 0;
   border-radius: 18px;
   background: transparent;
+  box-shadow: var(--home-card-shadow);
   transform: translateZ(0);
   transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
 }
@@ -2768,7 +2786,7 @@ html[data-theme="dark"] .work-bento-card:focus-visible {
 .post-card-link:hover,
 .post-card-link:focus-visible {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--home-card-shadow-hover);
 }
 
 html[data-theme="dark"] .post-card-link:hover,
@@ -2809,14 +2827,14 @@ html[data-theme="dark"] .post-card-link:focus-visible {
   flex-direction: column;
   gap: var(--space-2);
   padding: 14px 18px 16px;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
+  border-top: 1px solid var(--home-card-line);
+  background: var(--home-card);
 }
 
 .post-cover-fallback {
   display: grid;
   place-items: center;
-  background: var(--bg);
+  background: var(--home-card);
   color: var(--text-secondary);
 }
 
@@ -2869,6 +2887,7 @@ html[data-theme="dark"] .post-card-link:focus-visible {
   padding: clamp(30px, 4vw, 48px) 24px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-lg);
+  background: var(--home-card);
   text-align: center;
 }
 
@@ -3005,6 +3024,35 @@ html.owner-locked .uploaded-end-actions {
    v1 Showcase & In-page Reader Overlay (CSP-clean)
    ============================================================ */
 
+html:has(body.page-home),
+body.page-home {
+  background: var(--home-bg);
+}
+
+body.page-home .home-more {
+  border-color: var(--home-card-line);
+  background: var(--home-active-pill);
+  box-shadow: var(--home-active-shadow);
+}
+
+body.page-home .home-more:hover {
+  border-color: var(--line-strong);
+  background: var(--home-active-pill);
+}
+
+body.page-home .home-nav .theme-toggle:hover {
+  background: var(--home-hover-tint);
+}
+
+body.page-home .work-index-list a:hover {
+  background: var(--home-hover-tint);
+}
+
+body.page-home .work-index-list a.is-active {
+  background: var(--home-active-pill);
+  box-shadow: var(--home-active-shadow);
+}
+
 body.page-home .home-role,
 body.page-home #home-lede,
 body.page-home .home-avatar,
@@ -3061,7 +3109,7 @@ body.reader-open {
   padding: 32px;
   border: 1px dashed var(--line-strong);
   border-radius: 24px;
-  background: var(--surface);
+  background: var(--home-card);
   color: var(--text-secondary);
   font-size: 14.5px;
   font-weight: 600;
