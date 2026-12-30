@@ -393,7 +393,6 @@
     prevBtn: document.getElementById("work-prev-btn"),
     nextBtn: document.getElementById("work-next-btn"),
     overlay: document.getElementById("reader-overlay"),
-    progressBar: document.getElementById("reader-progress-bar"),
     backBtn: document.getElementById("reader-back-btn"),
     crumb: document.getElementById("reader-crumb"),
     copyBtn: document.getElementById("reader-copy-btn"),
@@ -903,11 +902,6 @@
 
   function updateReaderProgressAndToc() {
     if (dom.overlay.hidden) return;
-    const scrollTop = dom.overlay.scrollTop;
-    const maxScroll = dom.overlay.scrollHeight - dom.overlay.clientHeight;
-    const ratio = maxScroll > 10 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
-    dom.progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-
     if (!state.tocHeadings.length) return;
     let activeId = state.tocHeadings[0].id;
     const threshold = 120;

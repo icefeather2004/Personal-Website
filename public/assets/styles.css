@@ -37,6 +37,7 @@
   --accent: #0066ff;
   --accent-hover: #0052d6;
   --accent-ink: #ffffff;
+  --link: #0066ff;
   --olive: #556b2f;
   --pill-bg: #e8e8ed;
   --pill-bg-hover: #dcdce2;
@@ -88,6 +89,7 @@ html[data-theme="dark"] {
   --accent: #4d94ff;
   --accent-hover: #6ba6ff;
   --accent-ink: #06121f;
+  --link: #4d94ff;
   --olive: #7c9136;
   --pill-bg: #1b1b1f;
   --pill-bg-hover: #26262b;
@@ -517,7 +519,7 @@ html[data-theme="dark"] .icon-moon {
   --np-hover: rgba(0, 0, 0, 0.045);
   --np-surface: #ffffff;
   --np-surface-2: rgba(0, 0, 0, 0.06);
-  --np-link: var(--accent);
+  --np-link: var(--link);
   --np-code-bg: rgba(0, 0, 0, 0.06);
   --np-code-text: #c7254e;
   --np-danger: #d44c47;
@@ -564,7 +566,7 @@ html[data-theme="dark"] .np-page {
   padding: 4px 8px 4px 0;
   margin-left: -4px;
   border-radius: 8px;
-  color: var(--accent);
+  color: var(--olive);
   font-size: 17px;
   font-weight: 600;
   line-height: 1.3;
@@ -2125,7 +2127,7 @@ html[data-theme="dark"]
   align-items: center;
   gap: 3px;
   flex: none;
-  color: var(--accent);
+  color: var(--olive);
   font-size: 13.5px;
   font-weight: 700;
 }
@@ -3273,26 +3275,6 @@ body.reader-open {
   display: none;
 }
 
-.reader-progress-track {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 86;
-  height: 2.5px;
-  background: transparent;
-  pointer-events: none;
-}
-
-.reader-progress-bar {
-  width: 100%;
-  height: 100%;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.08s linear;
-}
-
 .reader-header {
   position: sticky;
   top: 0;
@@ -3324,7 +3306,7 @@ body.reader-open {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--accent);
+  color: var(--olive);
   font-size: 17px;
   font-weight: 700;
   line-height: 1.3;
@@ -3475,7 +3457,7 @@ body.reader-open {
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
-  color: var(--accent);
+  color: var(--olive);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
@@ -3650,7 +3632,7 @@ body.reader-open {
 }
 
 .reader-toc-link.is-active {
-  color: var(--accent);
+  color: var(--olive);
   font-weight: 700;
 }
 
