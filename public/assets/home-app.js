@@ -36,12 +36,12 @@
     btn.addEventListener("click", () => {
       const next = getCurrentTheme() === "dark" ? "light" : "dark";
       root.dataset.theme = next;
-      try {
-        localStorage.setItem("theme", next);
-      } catch {}
       syncThemeLabels();
     });
   });
+  if (darkMq && darkMq.addEventListener) {
+    darkMq.addEventListener("change", () => setTimeout(syncThemeLabels, 0));
+  }
   syncThemeLabels();
 
   // Nested cards use exact concentric CSS border-radius (R_outer = R_inner + padding)
