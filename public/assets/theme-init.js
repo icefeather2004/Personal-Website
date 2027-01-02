@@ -27,15 +27,14 @@
   }
 
   try {
-    var t = localStorage.getItem("theme");
-    if (t === "light" || t === "dark") {
-      root.dataset.theme = t;
-    } else if (
+    localStorage.removeItem("theme");
+  } catch (e) {}
+  try {
+    root.dataset.theme =
       window.matchMedia &&
       window.matchMedia("(prefers-color-scheme: dark)").matches
-    ) {
-      root.dataset.theme = "dark";
-    }
+        ? "dark"
+        : "light";
   } catch (e) {}
 
   // Pre-paint cover handling: synchronous localStorage hints + cached cover

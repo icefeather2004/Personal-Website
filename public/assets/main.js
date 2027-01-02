@@ -36,19 +36,18 @@
     }
   }
 
+  applyTheme(mq && mq.matches ? "dark" : "light", false);
+
   if (toggle) {
-    applyTheme(currentTheme(), false);
     toggle.addEventListener("click", function () {
-      applyTheme(currentTheme() === "dark" ? "light" : "dark", true);
+      applyTheme(currentTheme() === "dark" ? "light" : "dark", false);
     });
   }
 
-  // Follow the system theme while the visitor has not chosen explicitly.
+  // Always follow the browser/system color scheme.
   if (mq) {
     var onSystemChange = function (event) {
-      if (!storedTheme()) {
-        applyTheme(event.matches ? "dark" : "light", false);
-      }
+      applyTheme(event.matches ? "dark" : "light", false);
     };
     if (mq.addEventListener) {
       mq.addEventListener("change", onSystemChange);
